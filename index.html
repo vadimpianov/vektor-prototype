@@ -603,6 +603,8 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 #warnbox li::before{content:'•';position:absolute;left:0;top:0}
 /* узкий экран: четыре кнопки сохранённого отчёта переносятся под заголовок */
 @media screen and (max-width:1179px){.rep-top,.rep-acts{flex-wrap:wrap}}
+/* действия над отчётом — иконками, название в подсказке */
+.rep-acts button.ico,.datesave button.ico,.datebox .menu-wrap>button.ico{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:36px;height:36px;padding:0 10px;border:1px solid #b9bec9;border-radius:6px;background:#fff}
 </style>
 <!-- копия vektor-razrabotka.md: файл остаётся один, внешних ссылок нет -->
 <script type="text/markdown" id="devmd"># Аналитика группы «Вектор»: всё для разработки
@@ -1180,7 +1182,7 @@ function drawDate(){
   if(quarters({...defaults(),qs:[...state.qs]}).length)html+=`<div class="datesave" data-msg="top">${saveMenu()}</div>`;
   box.innerHTML=html;
 }
-const saveMenu=cls=>`<div class="menu-wrap"><button class="${cls||''}" data-menu="1" aria-haspopup="true" aria-expanded="false">Скачать ▾</button><div class="menu hidden"><button data-export="xlsx">XLSX</button><button data-export="csv">CSV</button><button data-export="pdf">PDF</button></div></div>`;
+const saveMenu=cls=>`<div class="menu-wrap"><button class="ico ${cls||''}" data-menu="1" aria-haspopup="true" aria-expanded="false" aria-label="Скачать" title="Скачать"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v8M4.5 7L8 10.5 11.5 7M3 13.5h10"/></svg><svg viewBox="0 0 10 10" width="8" height="8" fill="currentColor" aria-hidden="true"><path d="M1 3l4 4 4-4z"/></svg></button><div class="menu hidden"><button data-export="xlsx">XLSX</button><button data-export="csv">CSV</button><button data-export="pdf">PDF</button></div></div>`;
 function closeMenus(){document.querySelectorAll('.menu').forEach(m=>m.classList.add('hidden'));document.querySelectorAll('[data-menu]').forEach(b=>b.setAttribute('aria-expanded','false'))}
 
 /* ---------- выгрузка в файл ---------- */
@@ -1477,7 +1479,7 @@ function answer(){
   return `<div class="thread"><div class="col">
   ${crumbs(r?r.name:'Отчёт')}
   <div class="rep-top"><div><h3>${r?esc(r.name):state.q?title(state.q,p):''}</h3><div class="small mut">${state.q&&r?title(state.q,p):''}${p.scope==='all'?'':' · выборка: '+scopeName(p)}</div></div>
-    <div class="rep-acts">${r?'<button data-act="refresh">Обновить данные</button><button data-act="share">Передать коллеге</button>':''}${saveMenu()}${r?'<button data-act="delask">Удалить</button>':''}</div></div>
+    <div class="rep-acts">${r?'<button class="ico" data-act="refresh" aria-label="Обновить данные" title="Обновить данные"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2v3h-3"/></svg></button><button class="ico" data-act="share" aria-label="Передать коллеге" title="Передать коллеге"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10V2M5 4.5L8 1.8 11 4.5M4 7H3v7h10V7h-1"/></svg></button>':''}${saveMenu()}${r?'<button class="ico" data-act="delask" aria-label="Удалить" title="Удалить"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.5 6.5v4.5M9.5 6.5v4.5"/></svg></button>':''}</div></div>
   ${fullReport(a,p,state.q)}
   ${state.log.map(m=>`<div class="${m.w==='u'?'bubble':'reply'}">${esc(m.t)}</div>`).join('')}
   </div></div>`;
