@@ -606,7 +606,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 /* действия над отчётом — иконками, название в подсказке */
 .rep-acts button.ico,.datesave button.ico,.datebox .menu-wrap>button.ico{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:36px;height:36px;padding:0 10px;border:1px solid #b9bec9;border-radius:6px;background:#fff}
 /* значки действий — светлее основного текста */
-.rep-acts button.ico,.datesave button.ico,.datebox .menu-wrap>button.ico{color:#7d828c}
+.rep-acts button.ico,.datesave button.ico,.datebox .menu-wrap>button.ico{color:#9298a3}
 </style>
 <!-- копия vektor-razrabotka.md: файл остаётся один, внешних ссылок нет -->
 <script type="text/markdown" id="devmd"># Аналитика группы «Вектор»: всё для разработки
@@ -877,7 +877,7 @@ const names=a=>a.map(c=>c.n).join(', ');
 
 let state={screen:'report',qs:['III'],months:false,chat:[],q:null,p:null,log:[],actions:[],report:null,typical:null};
 let reports=[];
-try{reports=JSON.parse(localStorage.getItem('vector-reports-3')||'[]')}catch(e){}
+try{reports=JSON.parse(localStorage.getItem('vector-reports-4')||'[]')}catch(e){}
 const defaults=()=>({scope:'all',noOnce:true,metric:'abs'});
 const pick=p=>p.scope==='all'?D:p.scope==='noagro'?D.filter(c=>c.id!=='agro'):p.scope==='trade'?[byId('torg')]:[byId(p.scope)];
 const scopeName=p=>p.scope==='all'?'вся группа':p.scope==='noagro'?'без Вектор-Агро':p.scope==='trade'?'только торговые (Вектор-Торг)':'только '+byId(p.scope).n;
@@ -1640,7 +1640,7 @@ function overlay(html){const o=$('#overlay');o.innerHTML=html;o.classList.add('o
 function closeOverlay(){$('#overlay').classList.remove('on')}
 let tt;function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',2600)}
 let doomed=null;
-function persist(){try{localStorage.setItem('vector-reports-3',JSON.stringify(reports))}catch(e){toast('Отчёт сохранён только до закрытия вкладки')}}
+function persist(){try{localStorage.setItem('vector-reports-4',JSON.stringify(reports))}catch(e){toast('Отчёт сохранён только до закрытия вкладки')}}
 let timer;
 function ask(q){
   clearTimeout(timer);
@@ -1890,7 +1890,7 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ---------- при обновлении страницы всё остаётся как было ---------- */
-const VIEW='vector-view-3';
+const VIEW='vector-view-4';
 const openable=()=>[...document.querySelectorAll('#screen [data-ev],#screen [data-kpi]')];
 addEventListener('pagehide',()=>{
   try{sessionStorage.setItem(VIEW,JSON.stringify({state,
