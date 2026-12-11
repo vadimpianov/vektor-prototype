@@ -589,6 +589,11 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .datav li{margin-left:-6px}
 /* сведения — такой же таблицей, текст по левому краю с переносом */
 #screen .qtable.ntable th:nth-child(2),#screen .qtable.ntable td:nth-child(2){text-align:left;white-space:normal;width:82%}
+/* «Действия» и «Основания»: текст вровень с заголовком карточки, подсветка строки выходит на поля */
+.act-head,.basis-head,.act>summary,.basis>summary,.act>dl{padding-left:0;padding-right:0}
+.basis-more{padding-left:116px;padding-right:0}
+.act>summary:hover,.act[open]>summary,.basis>summary:hover,.basis[open]>summary{box-shadow:-8px 0 0 #f4f6fb,8px 0 0 #f4f6fb}
+@media screen and (max-width:1179px){.basis-more{padding-left:0}}
 </style>
 <!-- копия vektor-razrabotka.md: файл остаётся один, внешних ссылок нет -->
 <script type="text/markdown" id="devmd"># Аналитика группы «Вектор»: всё для разработки
