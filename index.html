@@ -7,8 +7,8 @@
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--ink:#17191d;--mut:#646b76;--line:#e2e5ea;--acc:#2456d6;--accbg:#eaf0fd;--bad:#c0362c;--badbg:#fdecea;--warn:#8a5a00;--warnbg:#fff4d9;--ok:#1d7a46;--okbg:#e6f4ec}
 *{box-sizing:border-box}
-body{margin:0;min-width:1440px;background:var(--bg);color:var(--ink);font:13px/1.45 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-.wrap{width:1440px;margin:0 auto}
+body{margin:0;min-width:1180px;background:var(--bg);color:var(--ink);font:13px/1.45 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{width:100%;max-width:1440px;margin:0 auto}
 header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:6px 32px 0;border-bottom:1px solid var(--line)}
 header .meta{color:var(--mut)}
 .tabs{display:flex;gap:4px}
@@ -355,7 +355,7 @@ div.nav{border:0;box-shadow:var(--shadow)}
 .flag.notes ul{list-style:none;padding-left:0;margin-left:0}
 .flag.notes li{padding-left:0;margin-left:0}
 /* цифры-ссылки и подсказка об источнике */
-.num{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
+.num{text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;color:inherit}
 .num:hover,.num:focus-visible{color:var(--acc)}
 #numtip{position:fixed;display:none;z-index:20;max-width:340px;white-space:pre-line;background:#16181d;color:#fff;font-size:12px;line-height:18px;padding:8px 12px;border-radius:8px;pointer-events:none}
 /* использованные данные */
@@ -660,7 +660,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 
 Кварталы: II и III можно вместе; I и IV — только поодиночке. I — «За этот период данных нет», IV — «Отчёт ещё не сформирован».
 
-При наведении на число в тексте — источник и разбивка по компаниям.
+При наведении на число в тексте — источник и разбивка по компаниям, по клику — «Все отчёты».
 
 ## 6. Состояния
 
@@ -693,7 +693,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 - Каждое число в ответе раскрывается до компаний, сумма разбивки равна числу.
 - Уточнение меняет и текст, и расчёт.
 - Нигде нет прогнозов и сведений, которых нет в данных.
-- Ширина 1440 px.
+- Макет рассчитан на 1440 px, от 1280 px — без горизонтальной прокрутки.
 
 ## 9. Уточнить у заказчика
 
@@ -1253,7 +1253,7 @@ function wrapNumbers(root,pickSource){
     const out=document.createDocumentFragment();let at=0;
     found.forEach(m=>{
       const src=pickSource(m[0],n);if(!src)return;
-      const el=document.createElement('span');el.tabIndex=0;el.className='num';el.textContent=m[0];el.dataset.tip=src.tip;
+      const el=document.createElement('a');el.href='#';el.className='num';el.textContent=m[0];el.dataset.tip=src.tip;
       out.append(t.slice(at,m.index),el);at=m.index+m[0].length;
     });
     out.append(t.slice(at));n.replaceWith(out);
@@ -1313,6 +1313,12 @@ function showTip(el){
   tip.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';
   tip.style.top=(r.bottom+4+h>innerHeight?r.top-h-4:r.bottom+4)+'px';
 }
+// клик по числу ведёт в раздел «Все отчёты»
+document.addEventListener('click',e=>{
+  if(!e.target.closest('a.num'))return;
+  e.preventDefault();clearTimeout(timer);closeOverlay();
+  Object.assign(state,{screen:'reports',typical:null});render();hideTip();scrollTo(0,0);
+});
 const hideTip=()=>{const tip=$('#numtip');if(tip)tip.style.display='none'};
 ['mouseover','focusin'].forEach(t=>document.addEventListener(t,e=>{const el=e.target.closest?.('.num');el?showTip(el):hideTip()}));
 addEventListener('scroll',hideTip,true);
