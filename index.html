@@ -2,12 +2,13 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Тестовое задание — аналитика группы «Вектор»</title>
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--ink:#17191d;--mut:#646b76;--line:#e2e5ea;--acc:#2456d6;--accbg:#eaf0fd;--bad:#c0362c;--badbg:#fdecea;--warn:#8a5a00;--warnbg:#fff4d9;--ok:#1d7a46;--okbg:#e6f4ec}
 *{box-sizing:border-box}
-body{margin:0;min-width:1180px;background:var(--bg);color:var(--ink);font:13px/1.45 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body{margin:0;min-width:760px;background:var(--bg);color:var(--ink);font:13px/1.45 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 .wrap{width:100%;max-width:1440px;margin:0 auto}
 header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:6px 32px 0;border-bottom:1px solid var(--line)}
 header .meta{color:var(--mut)}
@@ -523,6 +524,46 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 #t-wish,#t-rejected{margin-top:24px;padding-top:24px;border-top:1px solid var(--line)}
 #t-wish h2,#t-rejected h2{margin-top:0}
 .ask .ask-icons button[aria-pressed="true"]{color:var(--acc);background:var(--accbg)}
+/* ---------- адаптив: от 768 px и шире ---------- */
+/* крупные шрифты растут плавно вместе с шириной окна; на 1440 px — прежние размеры */
+@media screen{
+  h2{font-size:clamp(20px,calc(13px + .9vw),26px)}
+  h3,.split h3{font-size:clamp(16px,calc(12.5px + .45vw),19px)}
+  .card.head .head-title,.flag>b{font-size:clamp(16px,calc(12.5px + .45vw),19px)}
+  .kpi .v{font-size:clamp(18px,calc(11px + .9vw),24px);white-space:normal}
+  .split .kpi .v{font-size:clamp(16px,calc(11px + .63vw),20px)}
+  .doc h2{font-size:clamp(17px,calc(14px + .35vw),19px)}
+  .empty b{font-size:clamp(16px,calc(13px + .35vw),18px)}
+  .doc{width:auto;max-width:860px;margin-left:auto;margin-right:auto}
+  .modal,.modal.confirm{max-width:100%;box-sizing:border-box}
+  header{flex-wrap:wrap}
+}
+@media screen and (max-width:1359px){
+  .aside{width:300px}
+  .doc{margin-left:24px;margin-right:24px}
+}
+/* планшет: одна колонка — строка вопроса, диалог, отчёт, затем вывод и оговорки */
+@media screen and (max-width:1179px){
+  .body,.body:has(.split){flex-direction:column;align-items:stretch;height:auto;overflow:visible}
+  .body>#aside.aside:not(.hidden),.body:has(.split)>#aside.aside:not(.hidden){display:contents}
+  #aside:not(.hidden)>#chatbar{order:-1;margin:24px 24px 0}
+  #aside:not(.hidden)>#warnbox{order:2;margin:0 24px 32px}
+  .body>#screen,.body:has(.split)>#screen{width:100%;height:auto;overflow:visible;box-sizing:border-box}
+  .body .split,.body:has(.split) .split{grid-template-columns:minmax(0,1fr);height:auto;gap:24px}
+  .body:has(.split) .split>.pane{height:auto;overflow:visible;padding-bottom:0}
+  .split>.splitter{display:none}
+  .split>#paneChat{order:-1}
+  .kpis{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))!important}
+  .card{min-width:0}
+  .evbox,.basis-more{overflow-x:auto}
+  .basis-more{padding-left:8px}
+}
+@media screen and (max-width:899px){
+  .rep-top{flex-wrap:wrap}
+  table.qtable th,table.qtable td{white-space:normal}
+  .bars .b,.split .bars .b{grid-template-columns:104px minmax(0,1fr) 108px}
+  .cc-row{grid-template-columns:104px minmax(0,1fr)}
+}
 </style>
 <!-- копия vektor-razrabotka.md: файл остаётся один, внешних ссылок нет -->
 <script type="text/markdown" id="devmd"># Аналитика группы «Вектор»: всё для разработки
@@ -693,7 +734,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 - Каждое число в ответе раскрывается до компаний, сумма разбивки равна числу.
 - Уточнение меняет и текст, и расчёт.
 - Нигде нет прогнозов и сведений, которых нет в данных.
-- Макет рассчитан на 1440 px, от 1280 px — без горизонтальной прокрутки.
+- Макет рассчитан на 1440 px и адаптируется от 768 px: ниже 1180 px — одна колонка, крупные шрифты масштабируются с шириной. Телефоны не поддерживаются.
 
 ## 9. Уточнить у заказчика
 
@@ -1555,6 +1596,7 @@ function chatSend(text){
   const pane=$('#paneChat'),all=pane.querySelectorAll('.bubble');
   fitBody();scrollTo(0,0);
   pane.scrollTop=all[all.length-1].offsetTop-48; // сверху остаётся место под крестик
+  if(matchMedia('(max-width:1179px)').matches)all[all.length-1].scrollIntoView();
 }
 document.addEventListener('submit',e=>{
   e.preventDefault();
