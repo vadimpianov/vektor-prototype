@@ -871,7 +871,7 @@ const names=a=>a.map(c=>c.n).join(', ');
 
 let state={screen:'report',qs:['III'],months:false,chat:[],q:null,p:null,log:[],actions:[],report:null,typical:null};
 let reports=[];
-try{reports=JSON.parse(localStorage.getItem('vector-reports-2')||'[]')}catch(e){}
+try{reports=JSON.parse(localStorage.getItem('vector-reports-3')||'[]')}catch(e){}
 const defaults=()=>({scope:'all',noOnce:true,metric:'abs'});
 const pick=p=>p.scope==='all'?D:p.scope==='noagro'?D.filter(c=>c.id!=='agro'):p.scope==='trade'?[byId('torg')]:[byId(p.scope)];
 const scopeName=p=>p.scope==='all'?'вся группа':p.scope==='noagro'?'без Вектор-Агро':p.scope==='trade'?'только торговые (Вектор-Торг)':'только '+byId(p.scope).n;
@@ -1633,7 +1633,7 @@ function overlay(html){const o=$('#overlay');o.innerHTML=html;o.classList.add('o
 function closeOverlay(){$('#overlay').classList.remove('on')}
 let tt;function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',2600)}
 let doomed=null;
-function persist(){try{localStorage.setItem('vector-reports-2',JSON.stringify(reports))}catch(e){toast('Отчёт сохранён только до закрытия вкладки')}}
+function persist(){try{localStorage.setItem('vector-reports-3',JSON.stringify(reports))}catch(e){toast('Отчёт сохранён только до закрытия вкладки')}}
 let timer;
 function ask(q){
   clearTimeout(timer);
@@ -1883,7 +1883,7 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ---------- при обновлении страницы всё остаётся как было ---------- */
-const VIEW='vector-view-2';
+const VIEW='vector-view-3';
 const openable=()=>[...document.querySelectorAll('#screen [data-ev],#screen [data-kpi]')];
 addEventListener('pagehide',()=>{
   try{sessionStorage.setItem(VIEW,JSON.stringify({state,
