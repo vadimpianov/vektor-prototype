@@ -233,7 +233,7 @@ header{background:transparent}
 .datebox .menu-wrap>button{border:1px solid #b9bec9;border-radius:6px;background:#fff}
 .datebox .menu button{height:auto;line-height:normal;padding:11px 16px}
 .recent{margin-top:10px}
-.recent summary{cursor:pointer;color:var(--acc);font-size:13px;font-weight:500;width:max-content;list-style:none}
+.recent summary{margin-left:auto;cursor:pointer;color:var(--acc);font-size:13px;font-weight:500;width:max-content;list-style:none}
 .recent summary::-webkit-details-marker{display:none}
 .recent summary::after{content:'▾';display:inline-block;margin-left:5px}
 .recent[open] summary::after{transform:rotate(180deg)}
@@ -708,7 +708,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 
 ## 5. Экраны и поведение
 
-- **Отчёт.** Кварталы, 6 показателей, график по компаниям, «Общий вывод», «Обратите внимание», строка вопроса, «Последние вопросы», «Скачать».
+- **Отчёт.** Кварталы, 6 показателей, график по компаниям, «Общий вывод», «Обратите внимание», строка вопроса, «История запросов», «Скачать».
 - **Отчёт с диалогом.** Отчёт, лента вопросов и ответов, правая колонка; прокручиваются отдельно, ширину двух первых меняют перетаскиванием. Под ответом — «Посмотреть графики» и «Сохранить как отчёт», под последним — кнопки уточнений. Прежние ответы не переписываются.
 - **Все отчёты.** Таблица: название, дата сохранения, тип («Типовой», «Пользовательский»). У своих отчётов по наведению — «Скачать» и «Удалить» с подтверждением.
 - **Сохранённый отчёт.** Вывод, плитки, графики, основания выводов (раскрываются по клику), варианты действий, «Скачать», «Удалить».
@@ -776,7 +776,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
     </div>
       <div id="datebox" class="datebox"></div>
     <div class="body"><div class="screen" id="screen"></div>
-    <aside class="aside hidden" id="aside"><div class="chatbar" id="chatbar"><form class="ask" data-form="chat"><textarea name="t" rows="1" autocomplete="off" placeholder="Спросите или уточните"></textarea><span class="ask-icons"><button type="submit" aria-label="Отправить" title="Отправить"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 6v5a3 3 0 0 1-3 3H6"/><path d="M10 10l-4 4 4 4"/></svg></button><button type="button" aria-label="Голосовой ввод" title="Голосовой ввод"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/></svg></button></span></form><details class="recent" id="recent"><summary>Последние вопросы</summary><div id="suggest"></div></details></div><div id="warnbox"></div></aside></div>
+    <aside class="aside hidden" id="aside"><div class="chatbar" id="chatbar"><form class="ask" data-form="chat"><textarea name="t" rows="1" autocomplete="off" placeholder="Спросите или уточните"></textarea><span class="ask-icons"><button type="submit" aria-label="Отправить" title="Отправить"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 6v5a3 3 0 0 1-3 3H6"/><path d="M10 10l-4 4 4 4"/></svg></button><button type="button" aria-label="Голосовой ввод" title="Голосовой ввод"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/></svg></button></span></form><details class="recent" id="recent"><summary>История запросов</summary><div id="suggest"></div></details></div><div id="warnbox"></div></aside></div>
   </div>
 </section>
 
