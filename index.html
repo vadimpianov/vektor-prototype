@@ -1234,9 +1234,9 @@ function drawWarn(){
   const sum0=results.top&&quarters({...defaults(),qs:[...state.qs]}).length?`<div class="card head side-sum"><div><h3 class="head-title">Общий вывод</h3><p class="answer">${revLine()}${results.top.short.replace(/\.\s+(?=Начислены|Общая)/g,'<br>').replace(/(?<!кв)\.$/,'')}</p></div></div>`:'';
   $('#warnbox').innerHTML=sum0+warnBox([...new Set([...allNotes(results.top),...allNotes(last)])]);
 }
-/* на просмотре отчёта правая колонка начинается на уровне первых карточек слева */
+/* в разделе «Все отчёты» правая колонка начинается на уровне первой белой плашки слева */
 function alignAside(){
-  const a=$('#aside'),first=$('#screen .kpis');
+  const a=$('#aside'),first=$('#screen .kpis')||$('#screen .card');
   a.style.marginTop='';
   // «Скачать» прижата к правому краю страницы, как в квартальном отчёте
   const acts=$('#screen .rep-acts');
@@ -1245,7 +1245,7 @@ function alignAside(){
     acts.style.marginRight=acts.getBoundingClientRect().right-$('#chatbar').getBoundingClientRect().right+'px';
   }
   // отступ считается после кнопок: их положение меняет высоту шапки
-  if(state.screen==='answer'&&first)a.style.marginTop=first.getBoundingClientRect().top-$('#chatbar').getBoundingClientRect().top+'px';
+  if(state.screen!=='report'&&first)a.style.marginTop=first.getBoundingClientRect().top-$('#chatbar').getBoundingClientRect().top+'px';
 }
 addEventListener('resize',()=>requestAnimationFrame(alignAside));
 function render(){
@@ -1266,7 +1266,7 @@ function render(){
     requestAnimationFrame(alignAside);
     $('#warnbox').innerHTML=`<div class="card head side-sum"><div><h3 class="head-title">Вывод</h3><p class="answer">${concl}</p></div></div>`+warnBox(current.warn);
   }
-  else if(state.screen==='reports'){el.innerHTML=reportsView();$('#warnbox').innerHTML=''}
+  else if(state.screen==='reports'){el.innerHTML=reportsView();$('#warnbox').innerHTML='';requestAnimationFrame(alignAside)}
 }
 /* ---------- откуда каждая цифра: подсказка с расчётом ---------- */
 const NUM=/\d{1,3}(?:\s\d{3})*\s₽|\d+(?:,\d+)?\s?%|\d+,\d+\sп\.\sп\./g;
