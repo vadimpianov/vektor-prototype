@@ -598,6 +598,9 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 #warnbox ul{list-style:none;margin:0;padding:0}
 #warnbox li{margin:0;padding:0}
 #warnbox li+li{margin-top:4px}
+/* точка перед каждым пунктом; перенесённые строки идут вровень с текстом */
+#warnbox li{position:relative;padding-left:12px}
+#warnbox li::before{content:'•';position:absolute;left:0;top:0}
 </style>
 <!-- копия vektor-razrabotka.md: файл остаётся один, внешних ссылок нет -->
 <script type="text/markdown" id="devmd"># Аналитика группы «Вектор»: всё для разработки
