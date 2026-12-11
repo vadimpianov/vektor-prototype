@@ -542,24 +542,24 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
   .aside{width:300px}
   .doc{margin-left:24px;margin-right:24px}
 }
-/* планшет: одна колонка — строка вопроса, диалог, отчёт, затем вывод и оговорки */
+/* уже 1180 px: правая колонка остаётся справа, отчёт и диалог встают друг под другом */
 @media screen and (max-width:1179px){
-  .body,.body:has(.split){flex-direction:column;align-items:stretch;height:auto;overflow:visible}
-  .body>#aside.aside:not(.hidden),.body:has(.split)>#aside.aside:not(.hidden){display:contents}
-  #aside:not(.hidden)>#chatbar{order:-1;margin:24px 24px 0}
-  #aside:not(.hidden)>#warnbox{order:2;margin:0 24px 32px}
-  .body>#screen,.body:has(.split)>#screen{width:100%;height:auto;overflow:visible;box-sizing:border-box}
-  .body .split,.body:has(.split) .split{grid-template-columns:minmax(0,1fr);height:auto;gap:24px}
+  .aside{width:260px;gap:12px;padding:24px 16px 24px 0}
+  .aside .card{padding:14px}
+  .body .split,.body:has(.split) .split{display:flex;flex-direction:column;gap:24px}
+  .split>.pane{flex:none}
+  .body:has(.split) .split{height:100%;overflow-y:auto}
   .body:has(.split) .split>.pane{height:auto;overflow:visible;padding-bottom:0}
+  .body:has(.split) .split>.pane:last-child{padding-bottom:32px}
   .split>.splitter{display:none}
   .split>#paneChat{order:-1}
-  .kpis{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))!important}
+  .kpis{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))!important}
   .card{min-width:0}
   .evbox,.basis-more{overflow-x:auto}
   .basis-more{padding-left:8px}
 }
 @media screen and (max-width:899px){
-  .rep-top{flex-wrap:wrap}
+  .rep-top>div:first-child{min-width:0}
   table.qtable th,table.qtable td{white-space:normal}
   .bars .b,.split .bars .b{grid-template-columns:104px minmax(0,1fr) 108px}
   .cc-row{grid-template-columns:104px minmax(0,1fr)}
@@ -571,6 +571,11 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .datav li{padding:2px 6px}
 .datav li+li{margin-top:8px}
 @media screen and (max-width:1179px){.datav .card{overflow-x:auto}}
+/* «Обратите внимание» — те же отступы и цвет текста, что в «Общий вывод» */
+.aside .flag.notes,.flag.notes{padding:16px;color:var(--ink)}
+.flag.notes>b{margin-bottom:8px}
+.flag.notes ul{margin:0;padding:0}
+.flag.notes li{margin:0;line-height:1.5;color:var(--ink)}
 </style>
 <!-- копия vektor-razrabotka.md: файл остаётся один, внешних ссылок нет -->
 <script type="text/markdown" id="devmd"># Аналитика группы «Вектор»: всё для разработки
@@ -741,7 +746,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 - Каждое число в ответе раскрывается до компаний, сумма разбивки равна числу.
 - Уточнение меняет и текст, и расчёт.
 - Нигде нет прогнозов и сведений, которых нет в данных.
-- Макет рассчитан на 1440 px и адаптируется от 768 px: ниже 1180 px — одна колонка, крупные шрифты масштабируются с шириной. Телефоны не поддерживаются.
+- Макет рассчитан на 1440 px и адаптируется от 768 px: ниже 1180 px отчёт и диалог идут друг под другом, правая колонка всегда справа; крупные шрифты масштабируются с шириной. Телефоны не поддерживаются.
 
 ## 9. Уточнить у заказчика
 
@@ -1231,14 +1236,16 @@ function drawWarn(){
 function alignAside(){
   const a=$('#aside'),first=$('#screen .kpis');
   a.style.marginTop='';
-  if(state.screen==='answer'&&first)a.style.marginTop=first.getBoundingClientRect().top-$('#chatbar').getBoundingClientRect().top+'px';
   // «Скачать» прижата к правому краю страницы, как в квартальном отчёте
   const acts=$('#screen .rep-acts');
   if(state.screen==='answer'&&acts){
     acts.style.marginRight='';
     acts.style.marginRight=acts.getBoundingClientRect().right-$('#chatbar').getBoundingClientRect().right+'px';
   }
+  // отступ считается после кнопок: их положение меняет высоту шапки
+  if(state.screen==='answer'&&first)a.style.marginTop=first.getBoundingClientRect().top-$('#chatbar').getBoundingClientRect().top+'px';
 }
+addEventListener('resize',()=>requestAnimationFrame(alignAside));
 function render(){
   $('#aside').style.marginTop='';
   drawDate();requestAnimationFrame(fitBody);
@@ -1578,7 +1585,7 @@ const openDetails=()=>[...document.querySelectorAll('#screen details')];
 const onAt=list=>list.map((el,i)=>el.open||el.getAttribute('aria-expanded')==='true'?i:-1).filter(i=>i>=0);
 function openSource(hi){
   const from=state.from||{state:{screen:state.screen,typical:state.typical,q:state.q,p:state.p,actions:state.actions,log:state.log,report:state.report},
-    y:scrollY,panes:['paneReport','paneChat'].map(id=>$('#'+id)?.scrollTop||0),open:onAt(openable()),details:onAt(openDetails())};
+    y:scrollY,panes:['paneReport','paneChat'].map(id=>$('#'+id)?.scrollTop||0),split:$('#screen .split')?.scrollTop||0,open:onAt(openable()),details:onAt(openDetails())};
   Object.assign(state,{screen:'reports',typical:'raw',hi,from});
   render();scrollTo(0,0);markUsed();
   $('#screen .used')?.scrollIntoView({block:'nearest'});
@@ -1588,6 +1595,7 @@ function goBack(){
   f.open.forEach(i=>openable()[i]?.click());
   f.details.forEach(i=>{const d=openDetails()[i];if(d)d.open=true});
   ['paneReport','paneChat'].forEach((id,i)=>{const pane=$('#'+id);if(pane)pane.scrollTop=f.panes[i]});
+  const split=$('#screen .split');if(split)split.scrollTop=f.split;
   scrollTo(0,f.y);
 }
 /* ---------- действия ---------- */
@@ -1656,7 +1664,8 @@ function chatSend(text){
   const pane=$('#paneChat'),all=pane.querySelectorAll('.bubble');
   fitBody();scrollTo(0,0);
   pane.scrollTop=all[all.length-1].offsetTop-48; // сверху остаётся место под крестик
-  if(matchMedia('(max-width:1179px)').matches)all[all.length-1].scrollIntoView();
+  const split=pane.closest('.split');
+  if(matchMedia('(max-width:1179px)').matches)split.scrollTop+=all[all.length-1].getBoundingClientRect().top-split.getBoundingClientRect().top-48;
 }
 document.addEventListener('submit',e=>{
   e.preventDefault();
