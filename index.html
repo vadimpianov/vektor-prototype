@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Тестовое задание — аналитика группы «Вектор»</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#17191d;--mut:#646b76;--line:#e2e5ea;--acc:#2456d6;--accbg:#eaf0fd;--bad:#c0362c;--badbg:#fdecea;--warn:#8a5a00;--warnbg:#fff4d9;--ok:#1d7a46;--okbg:#e6f4ec}
+*{box-sizing:border-box}
+body{margin:0;min-width:1440px;background:var(--bg);color:var(--ink);font:13px/1.45 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{width:1440px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:6px 32px 0;border-bottom:1px solid var(--line)}
+header .meta{color:var(--mut)}
+.tabs{display:flex;gap:4px}
+.tabs button{border:0;background:none;padding:10px 14px;border-bottom:2px solid transparent;color:var(--mut)}
+.tabs button.on{color:var(--ink);border-color:var(--ink);font-weight:600}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 12px;color:var(--ink)}
+button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+input,select{font:inherit;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fff;color:var(--ink)}
+.app{margin:20px 32px 40px;background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:clip}
+.nav{display:flex;align-items:center;gap:8px;padding:10px 24px;background:var(--card);border-bottom:1px solid var(--line)}
+.datebox{margin-left:auto;position:relative;display:flex;gap:6px;align-items:center}
+.qchip{border-radius:999px;padding:6px 14px}
+.qchip.nodata{border-style:dashed;color:var(--mut)}
+.nav .datebox .qchip.on{background:var(--acc);border:1px solid var(--acc);color:#fff;font-weight:600}
+.empty{text-align:center;color:var(--mut);padding:90px 0 60px}
+.empty svg{display:block}
+.empty .ico{height:96px;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+.months{position:absolute;right:0;top:44px;width:max-content;white-space:nowrap;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 32px rgba(15,18,25,.18);padding:10px 14px;z-index:4}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:disabled:hover{border-color:var(--line)}
+.nav > button{border-color:transparent}
+.datebox > button{border-color:var(--line)}
+.nav button.on{background:var(--accbg);color:var(--acc)}
+.nav .period{margin-left:auto;color:var(--mut)}
+.screen{padding:24px;min-height:760px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+h2{font-size:22px;margin:0 0 6px}
+h3{font-size:15px;margin:0 0 10px}
+.mut{color:var(--mut)}
+.small{font-size:12px}
+.row{display:flex;gap:16px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.ask{display:flex;gap:8px}
+.ask input{flex:1;min-width:0}
+.qlist{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.qlist button{text-align:left;padding:12px 14px}
+.answer{font-size:19px;line-height:1.45;margin:0}
+.card.head{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 20px}
+.head-title{margin-bottom:6px}
+.menu-wrap{position:relative;flex:none;align-self:flex-start}
+.menu-wrap>button{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.menu{position:absolute;right:0;top:calc(100% + 4px);min-width:160px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 32px rgba(15,18,25,.18);padding:4px;z-index:6}
+.split .card.head .menu{right:auto;left:0}
+.menu button{display:block;width:100%;text-align:left;border:0;border-radius:6px}
+.menu button:hover{background:var(--accbg)}
+@media print{
+  body{min-width:0;background:#fff}
+  body *{visibility:hidden}
+  .app,.body,.split,.pane{overflow:visible!important;height:auto!important;min-height:0!important;position:static!important;display:block!important}
+  .print-area,.print-area *{visibility:visible}
+  .print-area{position:absolute;left:0;top:0;width:100%}
+  .print-area .menu-wrap,.print-area .link{display:none}
+}
+.split .card.head{flex-direction:column;align-items:flex-start;gap:10px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-align:left}
+.kpi .v{font-size:26px;font-weight:650;display:block}
+.kpi.bad .v{color:var(--bad)}
+.flag{border-radius:10px;padding:10px 14px;background:var(--warnbg);color:var(--warn)}
+.flag ul{margin:4px 0 0;padding-left:18px}
+.tag{display:inline-block;font-size:11px;font-weight:600;border-radius:5px;padding:2px 7px;white-space:nowrap}
+.t-fact{background:var(--okbg);color:var(--ok)}
+.t-calc{background:var(--accbg);color:var(--acc)}
+.t-hyp{background:var(--warnbg);color:var(--warn)}
+.t-none{background:#eceef1;color:var(--mut)}
+.finding{display:grid;grid-template-columns:96px 1fr 120px;gap:12px;padding:11px 0;border-top:1px solid var(--line);align-items:start}
+.finding .tag{justify-self:start}
+.link{border:0;background:none;color:var(--acc);padding:0;text-align:right}
+.bars .b{display:grid;grid-template-columns:130px 1fr 150px;gap:10px;align-items:center;margin:9px 0}
+.track{display:flex;flex-direction:column;gap:3px}
+.seg{display:flex;height:11px}
+.seg i{display:block;height:100%}
+.c1{background:#aab4c5}.c2{background:var(--acc)}.c3{background:var(--bad)}
+.hatch{background:repeating-linear-gradient(45deg,var(--acc),var(--acc) 3px,#bccbf3 3px,#bccbf3 6px)}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--mut);margin-bottom:6px}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:5px}
+.chip{border-radius:999px;font-size:13px;padding:5px 11px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.msg{border-radius:10px;padding:8px 11px;margin-bottom:8px}
+.msg.u{background:var(--accbg);margin-left:30px}
+.msg.s{background:#f1f2f4;margin-right:30px}
+.side{width:330px;flex:none;position:sticky;top:16px}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+.list{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.overlay{position:fixed;inset:0;background:rgba(15,18,25,.35);display:none;z-index:5}
+.overlay.on{display:block}
+.evbox{background:#f7f8fa;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.finding+.evbox{margin:0 0 12px 108px}
+.evbox p{margin:0 0 8px}.evbox p:last-child{margin:8px 0 0}
+.evbox table{background:#fff}
+.kpi.open{border-color:var(--acc)}
+.modal{width:460px;margin:160px auto;background:#fff;border-radius:12px;padding:22px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:9}
+.doc{width:860px;margin:24px auto 48px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:32px 40px}
+.doc h2{font-size:19px}.doc h3{margin:16px 0 4px;font-size:13px}.doc p,.doc ul{margin:0 0 4px}
+.doc li{margin:1px 0}
+.hidden{display:none}
+.thread{display:flex;flex-direction:column;gap:16px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pane{position:relative;height:calc(100vh - 100px);min-height:600px;overflow-y:auto;overscroll-behavior:contain}
+.pane>*{flex:none}
+.pane-head{display:flex;justify-content:space-between;align-items:center}
+.split .kpis{grid-template-columns:repeat(2,1fr)!important}
+.split .bars .b{grid-template-columns:116px 1fr 76px;gap:8px}
+.split .finding{grid-template-columns:1fr auto;gap:6px 12px}
+.split .finding>span:nth-child(2){grid-column:1/-1;grid-row:2}
+.split .finding .link{grid-column:2;grid-row:1}
+.split .finding+.evbox{margin-left:0}
+.split .evbox{overflow-x:auto;padding:12px}
+.split .evbox th,.split .evbox td{padding:6px 4px}
+.split .answer{font-size:17px}
+.split .bubble{max-width:90%}
+.body{display:flex;align-items:flex-start}
+.body>.screen{flex:1;min-width:0}
+.aside{width:354px;flex:none;padding:24px 24px 24px 0;position:sticky;top:0;display:flex;flex-direction:column;gap:16px;max-height:100vh;overflow:auto}
+.aside.hidden{display:none}
+.bubble{align-self:flex-end;background:var(--accbg);border-radius:14px;padding:10px 16px;max-width:640px;scroll-margin-top:16px}
+.reply{align-self:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 16px;max-width:760px}
+.seg-ctl{display:inline-flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg-ctl button{border:0;padding:5px 12px}
+.seg-ctl button.on{background:var(--ink);color:#fff}
+.chatbar{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.chatbar .chips{margin-bottom:8px}
+.spin{padding:80px;text-align:center;color:var(--mut)}
+
+/* ===== тема: стиль личного кабинета ===== */
+:root{--bg:#f4f8fe;--card:#fff;--ink:#1b1c1f;--mut:#7a7e87;--line:#e7eaf1;--acc:#005bff;--accbg:#e8f0ff;--bad:#e03b3b;--warn:#5c5340;--warnbg:#fdf8e6;--shadow:0 1px 2px rgba(20,40,90,.05),0 6px 20px rgba(20,40,90,.06)}
+body{font-family:Roboto,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg)}
+header{background:#fff;border-bottom:0;padding:14px 32px}
+header .meta{color:var(--mut);font-weight:500}
+.tabs{gap:8px}
+.tabs button{background:var(--accbg);border:0;border-radius:12px;padding:12px 20px;color:var(--ink);font-weight:600}
+.tabs button.on{background:var(--acc);color:#fff;box-shadow:0 6px 16px rgba(0,91,255,.25)}
+.app{border:0;border-radius:0;margin:16px 0 40px}
+.nav{margin:0 24px;padding:0 16px;background:#fff;border:1px solid var(--line);border-radius:14px;min-height:62px}
+.nav > button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;height:62px;padding:0 16px;font-weight:600}
+.nav button.on{background:none;color:var(--acc);border-bottom-color:var(--acc)}
+button{border-radius:6px;border-color:#b9bec9}
+button:hover{border-color:var(--acc);color:var(--acc)}
+button.primary,button.primary:hover{background:var(--acc);border-color:var(--acc);color:#fff}
+input,select{border-radius:12px;border-color:#dde1ea}
+.card,.kpi,.chatbar{border:0;border-radius:14px;box-shadow:var(--shadow)}
+.kpi{border:2px solid transparent}
+.kpi:hover{border-color:var(--accbg);color:var(--ink)}
+.kpi.open{border-color:var(--acc)}
+.kpi .v{font-weight:700}
+h2{font-size:26px;font-weight:700}
+h3{font-size:19px;font-weight:700}
+.chip,.qchip{border:0;border-radius:8px;background:var(--accbg);color:var(--acc);font-weight:500}
+.chip:hover,.qchip:hover{background:#d6e4ff}
+.qchip.nodata{border:0;background:#f0f4fc;color:#9db9ee}
+.nav .datebox .qchip.on{background:var(--acc);border:0;color:#fff}
+.datebox > button:not(.qchip){border:1px solid #b9bec9;border-radius:6px}
+.flag{background:var(--warnbg);color:var(--warn);border:1px solid #ecdfb4;border-radius:14px;padding:16px 20px}
+.flag > b{display:block;color:var(--ink);font-size:19px;margin-bottom:6px}
+.msg.s,.evbox{background:#f6f7f9}
+.evbox{border:0}
+th{color:var(--ink);font-size:13px;font-weight:700}
+.link{border:0}
+.tag{border-radius:6px}
+.menu{padding:0;overflow:hidden;border:0;box-shadow:0 10px 30px rgba(20,40,90,.18)}
+.menu button{border-radius:0;color:var(--ink);padding:11px 16px;border-bottom:1px solid var(--line)}
+.menu button:hover{background:#f4f8fe;color:var(--acc)}
+.bubble{background:var(--acc);color:#fff}
+.reply{border:0;box-shadow:var(--shadow)}
+.c1{background:#b8cdf8}.c3{background:var(--bad)}
+.doc{border:0;border-radius:14px;box-shadow:var(--shadow)}
+.card.head .answer,.split .card.head .answer{font-size:13px;line-height:1.5}
+.card.head .menu-wrap > button{padding:8px 14px}
+.card.head{border:1px solid #d3d2cc;border-radius:20px;box-shadow:none;padding:24px 28px;color:#62646a;
+  background:radial-gradient(circle at calc(100% + 40px) 50%,#f8dc80 0 74px,#fbeebd 75px 144px,#fcf4da 145px 290px,#fdf9ec 291px)}
+.card.head .head-title{font-size:19px;color:var(--ink);margin:0 0 8px}
+.card.head{align-items:flex-start}
+.card.head>div:first-child{flex:1;min-width:0}
+.card.head .answer{max-width:700px;color:var(--ink)}
+.card.head .answer b{color:var(--ink)}
+.kpi .v{white-space:nowrap;font-size:24px}
+.split .kpi{padding:14px 12px}
+.split .kpi .v{font-size:20px}
+th,td{padding:7px 6px}
+td{white-space:nowrap;font-size:13px}
+/* компактная шапка */
+header{padding:4px 24px}
+header .meta{font-size:12px}
+.tabs{gap:4px}
+.tabs button{padding:4px 10px;font-size:12px;font-weight:500;border-radius:6px}
+.tabs button.on{box-shadow:none}
+.app{margin-top:8px}
+.part{display:inline-block;background:var(--warnbg);border:1px solid #ecdfb4;color:#7a5b00;border-radius:6px;padding:0 6px;font-size:11px;font-weight:500;white-space:nowrap}
+.kpi .part{display:table;margin-top:6px}
+.bars .part{display:table}
+/* строка фильтра периода */
+header{background:transparent}
+.datebox{width:max-content;margin:12px 24px 0}
+.datebox.hidden{display:none}
+.datebox button{height:32px;padding-top:0;padding-bottom:0;line-height:30px}
+.datebox .qchip.on{background:var(--acc);color:#fff;font-weight:600}
+.months{right:auto;left:0}
+#screen{padding-top:12px}
+.aside{padding-top:12px}
+.money{margin-top:14px;max-width:720px;color:var(--ink)}
+.m-row{display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:9px 0;border-top:1px solid #e8e1c6}
+.m-row b{text-align:right;white-space:nowrap;font-size:15px}
+.m-row small{grid-column:1/-1;font-size:12px;color:#62646a}
+.m-row.hot b{color:var(--bad)}
+/* отступы между блоками */
+.datebox{margin-top:24px}
+#screen,.aside{padding-top:24px}
+.thread,.col,.thread>.col,.aside{gap:24px}
+.kpis{gap:16px}
+.flag.notes ul{padding-left:16px}
+.flag.notes{padding-left:14px;padding-right:10px}
+.flag.notes li{font-size:13px;line-height:1.5;margin:8px 0}
+.datebox{width:auto}
+.datesave{margin-left:auto}
+.datebox .menu-wrap>button{border:1px solid #b9bec9;border-radius:6px;background:#fff}
+.datebox .menu button{height:auto;line-height:normal;padding:11px 16px}
+.recent{margin-top:10px}
+.recent summary{cursor:pointer;color:var(--acc);font-size:13px;font-weight:500;width:max-content;list-style:none}
+.recent summary::-webkit-details-marker{display:none}
+.recent summary::after{content:'▾';display:inline-block;margin-left:5px}
+.recent[open] summary::after{transform:rotate(180deg)}
+#suggest{margin-top:6px}
+#suggest button{display:block;width:100%;text-align:left;white-space:normal;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 2px;font-size:13px;line-height:1.4;color:var(--ink)}
+#suggest button:hover{color:var(--acc)}
+/* наведение на всё кликабельное */
+button,summary,.recent summary,.kpi,.chip,.qchip{cursor:pointer}
+button,summary,input,.chatbar,.kpi{transition:background-color .12s,box-shadow .12s,color .12s,filter .12s,border-color .12s}
+button:not(:disabled):hover{filter:brightness(.95);box-shadow:inset 0 0 0 100px rgba(0,91,255,.06)}
+.kpi:hover{filter:none;box-shadow:0 8px 24px rgba(20,40,90,.16),inset 0 0 0 1px var(--acc)}
+.primary:not(:disabled):hover,button.on:hover,.datebox .qchip.on:hover,.tabs button.on:hover{filter:brightness(.88)}
+.recent summary:hover{color:#003a9e}
+#suggest button:hover{filter:none;box-shadow:none;background:none;color:var(--acc)}
+.datebox .menu button:hover{filter:none;box-shadow:none;background:var(--accbg);color:var(--acc)}
+.link:hover{text-decoration:underline dotted;text-underline-offset:3px}
+.ask input,.ask button{border-radius:8px}
+input:hover,select:hover{border-color:var(--acc)}
+input:focus,input:focus-visible,select:focus,select:focus-visible{outline:none;border:1px solid var(--acc);box-shadow:none}
+#warnbox{display:flex;flex-direction:column;gap:24px}
+#warnbox .card.head{margin:0;padding:16px}
+#warnbox .head-title{margin:0 0 8px}
+.chart-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px;margin-bottom:8px}
+.chart-head h3{margin:0}
+.chart-head .legend{margin:0 0 0 auto}
+.bars .b,.split .bars .b{grid-template-columns:116px 1fr 140px}
+.nums{display:flex;flex-direction:column;gap:0;text-align:right;font-size:12px;line-height:14px;white-space:nowrap}
+.split .bars .b{grid-template-columns:104px 1fr 96px}
+.split .nums .mut{white-space:normal}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.card,.kpi{box-shadow:none}}
+/* содержимое карточек прижато к верху */
+.kpi{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+/* один отступ между блоками, как между карточками */
+.thread,.thread .col,.aside,#warnbox{row-gap:16px}
+.thread{column-gap:16px}
+:has(> #aside){column-gap:16px;row-gap:16px}
+/* одинаковое скругление всех карточек */
+.card.side-sum,.card.head.side-sum{border-radius:14px}
+/* поле вопроса растёт вниз вместе с текстом, кнопка по центру */
+.ask{align-items:center}
+.ask{position:relative}
+form.ask textarea{padding-right:62px}
+/* пока поле пустое, кнопки отправки нет */
+.ask textarea:placeholder-shown~.ask-icons button[type=submit]{display:none}
+form.ask textarea:placeholder-shown{padding-right:38px}
+.ask-icons{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;gap:0}
+.ask .ask-icons button,.ask .ask-icons button:hover{width:24px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:none;box-shadow:none;filter:none;color:var(--mut);cursor:pointer}
+.ask .ask-icons button:hover{color:var(--acc)}
+.ask textarea{flex:1;min-width:0;display:block;box-sizing:border-box;resize:none;overflow:hidden;font:inherit;line-height:1.4;padding:10px 12px;border:1px solid #dde1ea;border-radius:8px;background:#fff;color:var(--ink);transition:border-color .12s}
+.ask textarea:hover,.ask textarea:focus,.ask textarea:focus-visible{outline:none;box-shadow:none;border-color:var(--acc)}
+/* график по компаниям: шесть полос на компанию, суммы по наведению */
+.cc{--tip:270px}
+.cc-row{display:grid;grid-template-columns:116px 1fr;gap:10px;align-items:start;padding:11px 0}
+.cc-row+.cc-row{border-top:1px solid var(--line)}
+.cc-row:first-child{padding-top:0}
+.cc-row:last-child{padding-bottom:0}
+.cc-name{line-height:12px}
+.cc-line{position:relative;height:12px;display:flex;align-items:center}
+.cc-line i{display:block;height:10px;min-width:2px;transition:opacity .12s}
+.cc-tip{position:absolute;top:50%;transform:translateY(-50%);display:none;z-index:2;background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:12px;line-height:16px;white-space:nowrap;box-shadow:0 4px 14px rgba(20,30,60,.12);pointer-events:none}
+.cc-line:hover .cc-tip{display:block;z-index:3}
+.legend span[data-k]{cursor:pointer}
+.legend span[data-k]:hover{color:var(--acc)}
+.card:has(.legend [data-k="1"]:hover) .cc-line[data-k="1"] .cc-tip{display:block}
+.card:has(.legend [data-k="1"]:hover) .cc-line:not([data-k="1"]) i{opacity:.15}
+.card:has(.legend [data-k="2"]:hover) .cc-line[data-k="2"] .cc-tip{display:block}
+.card:has(.legend [data-k="2"]:hover) .cc-line:not([data-k="2"]) i{opacity:.15}
+.card:has(.legend [data-k="3"]:hover) .cc-line[data-k="3"] .cc-tip{display:block}
+.card:has(.legend [data-k="3"]:hover) .cc-line:not([data-k="3"]) i{opacity:.15}
+.card:has(.legend [data-k="4"]:hover) .cc-line[data-k="4"] .cc-tip{display:block}
+.card:has(.legend [data-k="4"]:hover) .cc-line:not([data-k="4"]) i{opacity:.15}
+.card:has(.legend [data-k="5"]:hover) .cc-line[data-k="5"] .cc-tip{display:block}
+.card:has(.legend [data-k="5"]:hover) .cc-line:not([data-k="5"]) i{opacity:.15}
+.card:has(.legend [data-k="6"]:hover) .cc-line[data-k="6"] .cc-tip{display:block}
+.card:has(.legend [data-k="6"]:hover) .cc-line:not([data-k="6"]) i{opacity:.15}
+/* нулевое значение подписано, чтобы строка не выглядела пустой */
+.cc-zero{margin-left:6px;font-style:normal;font-size:11px;line-height:12px;color:var(--mut);white-space:nowrap}
+.card:has(.legend [data-k="1"]:hover) .cc-line:not([data-k="1"]) .cc-zero{opacity:.15}
+.card:has(.legend [data-k="2"]:hover) .cc-line:not([data-k="2"]) .cc-zero{opacity:.15}
+.card:has(.legend [data-k="3"]:hover) .cc-line:not([data-k="3"]) .cc-zero{opacity:.15}
+.card:has(.legend [data-k="4"]:hover) .cc-line:not([data-k="4"]) .cc-zero{opacity:.15}
+.card:has(.legend [data-k="5"]:hover) .cc-line:not([data-k="5"]) .cc-zero{opacity:.15}
+.card:has(.legend [data-k="6"]:hover) .cc-line:not([data-k="6"]) .cc-zero{opacity:.15}
+@media print{.cc-zero{display:none}}
+@media print{.cc-line .cc-tip{display:block;box-shadow:none;border:0;padding:0}}
+.chart-head .legend{flex-wrap:wrap;justify-content:flex-end}
+.legend i.k1,.cc i.k1{background:#b9cdf8}
+.legend i.k2,.cc i.k2{background:#0f5bff}
+.legend i.k3,.cc i.k3{background:#f2a63b}
+.legend i.k4,.cc i.k4{background:#8a93a8}
+.legend i.k5,.cc i.k5{background:#d0453e}
+.legend i.k6,.cc i.k6{background:#7b2cbf}
+/* обводка выбранного и наведённого элемента всегда 1 px */
+button:focus,summary:focus{outline:none}
+button:focus-visible,summary:focus-visible{outline:1px solid var(--acc);outline-offset:-1px}
+.kpi,.kpi:hover,.kpi:focus,.kpi:focus-visible{border:0}
+/* один отступ слева и справа во всех карточках и таблицах, как в карточках показателей */
+#screen .card,#screen .card.side-sum,.aside .card,.aside .card.head.side-sum,.aside .chatbar,.aside .flag.notes,.evbox{padding-left:16px;padding-right:16px}
+.evbox th:first-child,.evbox td:first-child,.split .evbox th:first-child,.split .evbox td:first-child{padding-left:16px}
+.evbox th:last-child,.evbox td:last-child,.split .evbox th:last-child,.split .evbox td:last-child{padding-right:16px}
+.card:not(.evbox) table th:first-child,.card:not(.evbox) table td:first-child{padding-left:0}
+.card:not(.evbox) table th:last-child,.card:not(.evbox) table td:last-child{padding-right:0}
+.card .evbox th:first-child,.card .evbox td:first-child{padding-left:16px}
+.card .evbox th:last-child,.card .evbox td:last-child{padding-right:16px}
+/* выбранная карточка показателя: синяя рамка 1 px */
+.kpi.open,.kpi.open:hover,.kpi.open:focus,.kpi.open:focus-visible{outline:none;box-shadow:inset 0 0 0 1px var(--acc),var(--shadow)}
+.cc-val{position:absolute;top:50%;transform:translateY(-50%);font-size:11px;line-height:12px;white-space:nowrap;pointer-events:none}
+/* наведение на карточку показателя: серая рамка 1 px без заливки; выбранная — синяя */
+.kpi:not(.open):hover,.kpi:not(.open):not(:disabled):hover{filter:none;box-shadow:inset 0 0 0 1px #c3c9d6,var(--shadow)}
+.kpi.open,.kpi.open:hover,.kpi.open:not(:disabled):hover{filter:none;box-shadow:inset 0 0 0 1px var(--acc),var(--shadow)}
+/* постоянные колонки: при переключении карточек таблица не прыгает */
+table.fixcols{table-layout:fixed;width:100%}
+/* под последней строкой таблицы линии нет */
+table tr:last-child>td,.split .evbox table tr:last-child>td{border-bottom:0}
+/* у всех белых блоков одна тень и нет рамки */
+div.nav{border:0;box-shadow:var(--shadow)}
+/* «Обратите внимание» голубым */
+.aside .flag.notes,.flag.notes{background:#e2f0fe;border-color:#d0e5fb}
+/* пункты «Обратите внимание» без маркеров */
+.flag.notes ul{list-style:none;padding-left:0;margin-left:0}
+.flag.notes li{padding-left:0;margin-left:0}
+/* цифры-ссылки и подсказка об источнике */
+.num{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
+.num:hover,.num:focus-visible{color:var(--acc)}
+#numtip{position:fixed;display:none;z-index:20;max-width:340px;white-space:pre-line;background:#16181d;color:#fff;font-size:12px;line-height:18px;padding:8px 12px;border-radius:8px;pointer-events:none}
+/* использованные данные */
+/* страница прокручивается целиком: правая колонка и селектор едут вместе с отчётом */
+@media screen{
+  .body>#aside.aside{position:static;max-height:none;overflow:visible}
+}
+/* таблицы по кварталам: колонки стоят на одних местах */
+.qtable{table-layout:fixed;width:100%}
+.qtable th:first-child{width:18%}
+/* вкладки сверху — простые текстовые ссылки */
+.tabs{gap:16px}
+.tabs button,.tabs button.on,.tabs button:hover,.tabs button.on:hover{background:none;border:0;border-radius:0;box-shadow:none;filter:none;padding:4px 0}
+.tabs button{color:var(--mut)}
+.tabs button.on,.tabs button:hover,.tabs button.on:hover{color:var(--acc)}
+/* разделитель колонок: виден при наведении */
+@media screen{
+  .body .split{grid-template-columns:var(--left,50%) 16px minmax(0,1fr);gap:0}
+}
+.splitter{position:relative;cursor:col-resize;touch-action:none;outline:none}
+.splitter::before{content:'';position:absolute;top:0;bottom:0;left:7px;width:2px;border-radius:2px;background:#c3c9d6;opacity:0}
+.splitter span{position:fixed;top:calc(50vh - 11px);left:-100px;z-index:50;width:14px;height:22px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #c3c9d6;border-radius:5px;color:var(--mut);box-shadow:var(--shadow);opacity:0}
+.splitter:hover::before,.splitter:focus-visible::before,.splitter.drag::before,.splitter:hover span,.splitter:focus-visible span,.splitter.drag span{opacity:1}
+@media print{.splitter{display:none!important}}
+/* крестик закрытия всегда на виду при прокрутке ответов */
+.pane-head{position:sticky;top:0;z-index:4;justify-content:flex-end;pointer-events:none}
+.pane-head .pane-close{pointer-events:auto;width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;background:#fff;border:0;border-radius:50%;box-shadow:var(--shadow);color:var(--mut);cursor:pointer}
+.pane-head .pane-close:hover{color:var(--acc)}
+/* вопрос прижат к правому краю, ответ — к левому */
+#paneChat .bubble{align-self:flex-end;margin:0}
+/* чат: вопрос в пузыре справа, ответ помощника просто текстом слева */
+#paneChat [data-msg]>.card,#paneChat [data-msg]>.card.head,#paneChat .reply{background:none;border:0;border-radius:0;box-shadow:none;padding:0 4px;max-width:none;align-self:stretch;overflow:visible}
+#paneChat [data-msg]>.card::before,#paneChat [data-msg]>.card::after{display:none}
+#paneChat .card.head .head-title{display:none}
+#paneChat .card.head .answer{max-width:none;margin:0;font-size:14px;line-height:1.55}
+#paneChat .card.head .answer{font-size:13px;line-height:1.5;color:var(--ink)}
+#paneChat [data-msg]>.card,#paneChat [data-msg]>.card.head,#paneChat .reply{padding-left:0!important;text-align:left}
+/* между репликами чата вдвое больше воздуха, чем внутри ответа */
+#paneChat>.bubble,#paneChat>.reply,#paneChat>[data-msg]{margin-top:0}
+#paneChat>[data-msg]+.bubble,#paneChat>.reply+.bubble{margin-top:16px}
+#paneChat>.bubble+[data-msg],#paneChat>.bubble+.reply{margin-top:16px}
+/* ответ и варианты действий — разные сообщения: между ними такой же отступ */
+#paneChat [data-msg]>.card+.card{margin-top:16px}
+/* пузырь вопроса — спокойный голубой с тёмным текстом */
+.bubble{background:#e4ecfc;color:var(--ink)}
+/* заголовок вариантов действий ближе к пояснению */
+#paneChat [data-msg]>.card>h3{margin-bottom:5px}
+/* три колонки (отчёт, чат, правая): каждая прокручивается сама, до нижнего края окна, в конце 32px */
+@media screen{
+  .app:has(.split){margin-bottom:0}
+  .body:has(.split){height:calc(100vh - var(--body-top,160px));min-height:0;overflow:hidden}
+  .body:has(.split)>#screen{height:100%;min-height:0;box-sizing:border-box;padding-bottom:0;overflow:hidden}
+  .body:has(.split) .split{height:100%;grid-template-rows:minmax(0,1fr)}
+  .body:has(.split) .split>.pane{height:100%;min-height:0;box-sizing:border-box;padding-bottom:32px}
+  .body:has(.split)>#aside.aside{height:100%;min-height:0;box-sizing:border-box;padding-bottom:32px;overflow-y:auto;overscroll-behavior:contain}
+  .body:has(.split)>#aside.aside>*,.body:has(.split)>#aside.aside #warnbox{flex:none}
+}
+/* тонкий скролл без подложки */
+::-webkit-scrollbar{width:4px;height:4px;background:transparent}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent;border:0}
+::-webkit-scrollbar-thumb{background:transparent;border-radius:2px}
+.scrolling::-webkit-scrollbar-thumb{background:#c3c9d6}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:transparent transparent}.scrolling{scrollbar-color:#c3c9d6 transparent}}
+.chips.refine{margin-top:20px;justify-content:flex-start}
+/* непонятый запрос: пять вопросов ссылками */
+.reply .ask5{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:10px 0}
+.reply .ask5 .link{text-align:left;white-space:normal;line-height:1.4;padding:0;font-size:13px}
+/* кнопка «Сохранить как отчёт» рядом с выгрузкой */
+.datesave{display:flex;gap:8px;align-items:center}
+/* кнопка под ответом и полный отчёт */
+.save-answer{margin-top:12px}
+.basis-head,.basis>summary{display:grid;grid-template-columns:104px minmax(0,1fr) 20px;gap:12px;align-items:start}
+.basis-head{padding:0 8px 8px;font-size:13px;font-weight:700;border-bottom:1px solid var(--line)}
+.basis{border-bottom:1px solid var(--line)}
+.basis:last-child{border-bottom:0}
+.basis>summary{list-style:none;cursor:pointer;padding:14px 8px;font-size:13px;line-height:1.5}
+.basis>summary::-webkit-details-marker{display:none}
+.basis>summary::before,.basis>summary::after{content:none}
+.basis>summary:hover,.basis[open]>summary{background:#f4f6fb}
+.basis>summary:focus-visible{outline:1px solid var(--acc);outline-offset:-1px}
+.basis-more{padding:4px 8px 16px 124px}
+.basis-more p{margin:8px 0 0}
+.basis-more table{margin-top:12px}
+/* шапка сохранённого отчёта: на месте ряда кварталов */
+.rep-top{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.rep-top h3{margin:0}
+.rep-acts{display:flex;gap:8px;white-space:nowrap}
+/* общий список отчётов и крошки */
+.rlist{table-layout:fixed;width:100%}
+.rlist th,.rlist td{text-align:left;vertical-align:middle;padding-right:16px}
+.rlist th:first-child{width:50%}.rlist th:nth-child(3){width:20%;text-align:right}.rlist td:nth-child(3){text-align:right}.rlist th:nth-child(4){width:104px}
+.rlist th:last-child,.rlist td:last-child{text-align:right;padding-left:0;padding-right:8px}
+.rlist td{height:48px}
+.rlist tr[data-row]{cursor:pointer}
+.rlist tr[data-row]:hover td,.rlist tr[data-row]:focus-visible td{background:#f2f5fc}
+.rlist td:first-child,.rlist th:first-child{padding-left:8px}
+.kind{display:inline-block;font-size:12px;line-height:1;padding:5px 9px;border-radius:999px;white-space:nowrap}
+.kind.std{background:#eef0f5;color:var(--mut)}
+.kind.own{background:var(--accbg);color:var(--acc)}
+.row-acts{display:flex;justify-content:flex-end;align-items:center;gap:2px;opacity:0}
+.rlist tr:hover .row-acts,.row-acts:focus-within,.row-acts:has([aria-expanded="true"]){opacity:1}
+.row-acts .menu-wrap{align-self:center}
+.row-acts button.trash,.row-acts .menu-wrap>button.dl{border:0;background:none;padding:6px;display:inline-flex;align-items:center;gap:3px;color:var(--mut)}
+.row-acts .menu-wrap>button.dl:hover{color:var(--acc)}
+.row-acts button.trash:hover{color:#d0392e}
+.row-acts .menu{text-align:left}
+.crumbs{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+.crumbs b{color:var(--ink);font-weight:600}
+.crumbs .back,.crumbs .back:hover{display:inline-flex;border:0;background:none;box-shadow:none;filter:none;padding:2px;color:var(--mut)}
+.crumbs .back:hover{color:var(--acc)}
+.crumbs .back svg{width:12px;height:12px}
+.crumbs .crumb{border:0;background:none;padding:0;color:var(--mut);font-size:13px}
+.crumbs .crumb:hover{color:var(--acc);box-shadow:none}
+/* в списке отчётов один кегль во всех столбцах */
+.rlist td,.rlist td:first-child{font-size:13px;font-weight:400}
+.rlist .kind{font-size:13px}
+/* варианты действий — такая же таблица с раскрытием, как «Основания выводов» */
+.act-head{padding:0 8px 8px;font-size:13px;font-weight:700;border-bottom:1px solid var(--line)}
+.act{border-bottom:1px solid var(--line)}
+.act:last-child{border-bottom:0}
+.act>summary{display:grid;grid-template-columns:minmax(0,1fr) 20px;gap:12px;align-items:start;list-style:none;cursor:pointer;padding:14px 8px}
+.act>summary::-webkit-details-marker{display:none}
+.act>summary::before,.act>summary::after{content:none}
+.act>summary:hover,.act[open]>summary{background:#f4f6fb}
+.act>summary:focus-visible{outline:1px solid var(--acc);outline-offset:-1px}
+.act h4{margin:0;font-size:13px;line-height:1.5;font-weight:700;color:var(--ink)}
+.act .eff{margin:4px 0 0;font-size:13px;line-height:1.5;color:var(--mut)}
+.act>dl{display:grid;grid-template-columns:112px minmax(0,1fr);gap:8px 12px;cursor:pointer;margin:0;padding:12px 8px 16px;font-size:13px;line-height:1.5}
+.act dt{font-size:12px;color:var(--mut)}.act dd{margin:0}
+/* шеврон раскрытия — треугольник, как у кнопок */
+.act>summary i,.basis>summary i{width:8px;height:5px;margin:7px 0 0 6px;background:var(--mut);clip-path:polygon(0 0,100% 0,50% 100%)}
+.act[open]>summary i,.basis[open]>summary i{transform:rotate(180deg)}
+/* подтверждение удаления */
+.modal.confirm{width:360px}
+.modal.confirm h3{margin:0}
+.modal.confirm p{margin:8px 0 0;font-size:13px;line-height:1.5}
+.confirm-acts{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+button.danger,button.danger:hover{background:#d0392e;border-color:#d0392e;color:#fff}
+button.danger:hover{filter:brightness(.9)}
+.save-answer{display:flex;flex-wrap:wrap;gap:8px}
+.answer-charts .card{margin-top:12px}
+/* все модальные окна — по центру экрана */
+.overlay.on{display:flex;overflow:auto;padding:16px}
+.overlay .modal{margin:auto;flex:none}
+.answer-charts .kpis{margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))!important}
+/* отклонённые варианты: ровно по краю заголовка, без жирного */
+#t-rejected ul,#t-rejected ol{list-style:none;padding-left:0;margin-left:0}
+#t-rejected li{padding-left:0;margin-left:0}
+#t-rejected li+li{margin-top:10px}
+#t-rejected li b,#t-rejected li strong{font-weight:400}
+/* описание: таблица состояний; шапка с ФИО — серым */
+.spec-t{width:100%;border-collapse:collapse;font-size:13px;line-height:1.45}
+.spec-t th,.spec-t td{text-align:left;vertical-align:top;padding:5px 10px 5px 0;border-bottom:1px solid var(--line)}
+.spec-t th:first-child,.spec-t td:first-child{width:30%}
+/* место под скролл занято всегда: при переходе между короткой и длинной страницей ничего не сдвигается */
+html{overflow-y:scroll;scrollbar-gutter:stable}
+/* файл для разработки */
+.md-file{display:flex;align-items:center;gap:12px;margin-top:8px}
+.md-file .link{font-size:13px;padding:0}
+.overlay .modal.md-view{width:min(900px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;gap:12px}
+.md-head{display:flex;align-items:center;gap:8px}
+.md-head h3{margin:0;flex:1}
+.md-view pre{margin:0;overflow:auto;white-space:pre-wrap;font:12px/1.55 ui-monospace,Menlo,Consolas,monospace}
+/* разделы внутри «Описания» */
+#t-wish,#t-rejected{margin-top:24px;padding-top:24px;border-top:1px solid var(--line)}
+#t-wish h2,#t-rejected h2{margin-top:0}
+.ask .ask-icons button[aria-pressed="true"]{color:var(--acc);background:var(--accbg)}
+</style>
+<!-- копия vektor-razrabotka.md: файл остаётся один, внешних ссылок нет -->
+<script type="text/markdown" id="devmd"># Аналитика группы «Вектор»: всё для разработки
+
+Группа из 6 компаний. Финансовый директор задаёт вопрос и получает ответ с показателями, графиком и основаниями. Решение остаётся за ним.
+
+## 1. Данные
+
+Квартальные показатели, млн ₽. Период: II и III кварталы 2026 года.
+
+| Компания (id) | Выручка II (r2) | Выручка III (r3) | Поступления III (in3) | ДЗ 30.06 (d2) | ДЗ 30.09 (d3) | Налоги II (t2) | Налоги III (t3) | Уплачено в срок III (paid) | Пени III (pen) |
+|---|---|---|---|---|---|---|---|---|---|
+| Вектор-Пром (prom) | 820 | 860 | 845 | 140 | 155 | 70 | 112 | 112 | 0 |
+| Вектор-Торг (torg) | 610 | 825 | 590 | 95 | 330 | 60 | 74 | 41 | 1,9 |
+| Вектор-Логистик (log) | 230 | 245 | 238 | 40 | 47 | 25 | 27 | 27 | 0 |
+| Вектор-Сервис (serv) | 85 | 88 | 86 | 12 | 14 | 8 | 9 | 9 | 0 |
+| Вектор-Строй (stroy) | 390 | 405 | 330 | 120 | 195 | 42 | 46 | 30 | 0,8 |
+| Вектор-Агро (agro) | 160 | 115 | 110 | 30 | 35 | 21 | 14 | 14 | 0 |
+
+### Дополнительные сведения
+
+- Вектор-Торг: 65 % ДЗ на 30.09.2026 — ООО «Меридиан». С июля 2026 отсрочка 90 дней вместо 30.
+- Вектор-Строй: «Меридиан» — основной заказчик. Доля в выручке и ДЗ неизвестна.
+- Вектор-Пром: в августе 2026 разово погашена отсрочка по налогам за 2025 год, 38 млн ₽. Входит в налоги III квартала.
+- Вектор-Логистик: данные обновлялись 12 дней назад.
+- Вектор-Агро: за сентябрь 2026 данных нет. III квартал — это июль и август, ДЗ — на 31.08.2026.
+
+Чего в данных нет: остатки денег, расходы на поставщиков и зарплату, сроки уплаты налогов по датам, платежи за I и IV кварталы, прошлый год, контрагенты остальных 4 компаний. Поступлений, уплаты в срок и пеней за II квартал нет.
+
+### Хранение
+
+- Деньги — целыми числами в рублях. Округление только при выводе, проценты и п. п. — до 0,1.
+- Отсутствующее значение — `null`, на экране «Нет данных». Не ноль и не прогноз.
+- Нужны поля: дата, на которую действует показатель; полнота периода; дата обновления; основание разового платежа.
+
+## 2. Расчёты
+
+| Показатель | Формула |
+|---|---|
+| Не уплачено в срок | `t3 − paid` |
+| Прирост ДЗ | `d3 − d2` |
+| Изменение выручки, % | `(Σr3 / Σr2 − 1) × 100` |
+| Поступления к выручке, % | `Σin3 / Σr3 × 100` |
+| Рост налогов, ₽ | `t3 − разовый − t2` (по умолчанию без разовых) |
+| Рост налогов, п. п. | `((t3 − разовый) / r3 − t2 / r2) × 100` |
+| ДЗ «Меридиана» у Вектор-Торг | `d3(torg) × 0,65` = 214,5 |
+
+Группа = сумма по выбранным компаниям. ДЗ — остаток на дату, между кварталами не суммируется.
+
+### Проверки при загрузке
+
+1. `d2 + r3 − in3 = d3`. На данных задания сходится у всех 6 компаний.
+2. `paid ≤ t3`.
+3. Нет отрицательных сумм и повторов «компания + квартал».
+
+Не прошла проверка — компания помечается, вывод по ней не строится. В прототипе проверки при загрузке не выполняются.
+
+## 3. Разбор вопроса
+
+Вопрос превращается в тип (1–5) и параметры. Числа считает только код. Языковая модель, если используется, возвращает только тип и параметры.
+
+Параметры по умолчанию: `scope=all`, `noOnce=true`, `metric=abs`.
+
+| Параметр | Значения | Фразы пользователя |
+|---|---|---|
+| scope | all, noagro, trade, prom, log, serv, stroy, agro | «вся группа», «без Вектор-Агро», «только торговые», название компании |
+| noOnce | true, false | «без разовых», «с разовыми» |
+| metric (вопрос 2) | abs, share | «в рублях», «доля от выручки» |
+
+Торговая компания в группе одна — Вектор-Торг.
+
+Ключевые слова прототипа (проверяются по порядку): «пени» → 4; «контрагент», «зависит», «Меридиан» → 5; «нагрузка» → 2; «выручка» + «сравни / квартал / II», без «почему» и «налог» → 3; «не хватило», «налог», «средств», «денег» → 1.
+
+Особые ответы:
+- «прошлый год», «2025» — «Данных за III квартал 2025 года нет», отчёт не меняется;
+- не распознано — «Не понял запрос» и пять вопросов ссылками.
+
+## 4. Пять ответов
+
+Каждый ответ: короткий текст, плитки показателей, график, основания, «Обратите внимание», варианты действий.
+
+Тип основания: **Факт** (есть в данных), **Расчёт** (посчитано), **Гипотеза** (вероятно, не доказано), **Нет данных**.
+
+### 1. Почему не хватило средств на налоги, хотя выручка выросла?
+
+- Текст: выручка выросла, поступления отстали, ДЗ +339 (Торг +235, Строй +75); не уплачено 49 (Торг 33, Строй 16); вероятная причина — отсрочка «Меридиана».
+- Плитки: не уплачено в срок, прирост ДЗ, выручка III, поступления III.
+- График: показатели по компаниям.
+- Основания: разрыв выручки и поступлений (расчёт); 65 % ДЗ у «Меридиана» (факт); сдвиг поступлений из-за 90 дней (гипотеза); Строй (гипотеза); разовый платёж Пром — не причина (факт); остатки денег неизвестны (нет данных).
+- Действия: запросить график поступлений и акт сверки; пересмотреть отсрочку для новых отгрузок; ввести платёжный календарь по налогам.
+- Если в выборке нет неуплаты: «налоги уплачены в срок полностью», без действий.
+
+### 2. Кто больше всех нарастил налоговую нагрузку?
+
+- Рейтинг по «росту налогов». Вектор-Агро не участвует (2 месяца из 3).
+- Без разовых лидер — Вектор-Торг (+14). С разовыми — Вектор-Пром (+42).
+- Плитки: лидер роста, налоги II, налоги III, разовые платежи.
+- График: изменение по компаниям, разовый платёж штриховкой.
+- Действия: контролировать уплату налогов лидера; разобрать рост по видам (если регулярный рост > 0).
+- Определения «налоговой нагрузки» в задании нет — доступны рубли и доля выручки.
+
+### 3. Сравни выручку за II и III кварталы
+
+- Вся группа: 2295 → 2538, +10,6 %. Больше всех прибавил Вектор-Торг: +215.
+- Плитки: II квартал, III квартал, изменение, темп по компаниям с полным кварталом.
+- График: выручка II и III по компаниям.
+- Выборка с Вектор-Агро сопровождается оговоркой; отдельно считается темп по 5 компаниям. Для одной Агро темп не считается.
+- Действий нет.
+
+### 4. Сколько пеней и из-за чего?
+
+- 2,7: Торг 1,9, Строй 0,8. Причина — 49 не уплачены в срок.
+- Плитки: пени, не уплачено в срок, компаний с пенями.
+- График: уплачено в срок и не уплачено.
+- Причина неуплаты у обеих компаний — гипотеза.
+- Действия: проверить, погашены ли налоги; сверить расчёт пеней.
+- Пеней нет — так и написать, без действий.
+
+### 5. Есть ли общие контрагенты?
+
+- Один по имеющимся сведениям: ООО «Меридиан» — у Вектор-Торг и Вектор-Строй.
+- Плитки: общих контрагентов; ДЗ «Меридиана» у Торг (≈ 214,5); у Строй — «нет данных».
+- График: схема связи двух компаний с «Меридианом».
+- Оговорка: контрагенты 4 компаний из 6 неизвестны.
+- Действия: лимит ДЗ на «Меридиан»; узнать долю «Меридиана» у Вектор-Строй.
+
+В прототипе связь с «Меридианом», тексты гипотез и часть сумм в них заданы вручную. В продукте они должны строиться из справочника контрагентов и расчётов.
+
+## 5. Экраны и поведение
+
+- **Отчёт.** Кварталы, 6 показателей, график по компаниям, «Общий вывод», «Обратите внимание», строка вопроса, «Последние вопросы», «Скачать».
+- **Отчёт с диалогом.** Отчёт, лента вопросов и ответов, правая колонка; прокручиваются отдельно, ширину двух первых меняют перетаскиванием. Под ответом — «Посмотреть графики» и «Сохранить как отчёт», под последним — кнопки уточнений. Прежние ответы не переписываются.
+- **Все отчёты.** Таблица: название, дата сохранения, тип («Типовой», «Пользовательский»). У своих отчётов по наведению — «Скачать» и «Удалить» с подтверждением.
+- **Сохранённый отчёт.** Вывод, плитки, графики, основания выводов (раскрываются по клику), варианты действий, «Скачать», «Удалить».
+
+Кварталы: II и III можно вместе; I и IV — только поодиночке. I — «За этот период данных нет», IV — «Отчёт ещё не сформирован».
+
+При наведении на число в тексте — источник и разбивка по компаниям.
+
+## 6. Состояния
+
+| Когда | Что делает система | Есть в прототипе |
+|---|---|---|
+| Идёт расчёт | Индикатор | частично |
+| Источник недоступен | Последние данные с датой, кнопка «Повторить» | нет |
+| Данные устарели или неполны | Отчёт с оговоркой | да |
+| За период данных нет | Пустое состояние | да |
+| Вопрос не распознан | Пять вопросов ссылками | да |
+| Данные пересчитаны | Сохранённый отчёт показывает новые цифры | да, на тех же данных |
+
+## 7. Сохранённый отчёт и выгрузка
+
+Хранится не картинка, а запрос:
+
+```json
+{ "name": "Не уплачено в срок, III кв.", "q": 1, "p": { "qs": ["III"], "scope": "all", "noOnce": true, "metric": "abs" }, "actions": [], "date": "11.12.2026", "shared": null }
+```
+
+В прототипе — `localStorage` браузера. В продукте — сервер, с владельцем и правами доступа.
+
+Выгрузка: XLSX, CSV (разделитель `;`, десятичная запятая, UTF-8 с BOM), PDF через печать. Состав XLSX и CSV: название, выборка, вывод, показатели, основания, таблица по компаниям в рублях, оговорки.
+
+## 8. Критерии готовности
+
+- Вся группа, III квартал: выручка 2538 (+10,6 %), поступления 2199, ДЗ 776 (было 437), налоги 282, уплачено в срок 233, не уплачено 49, пени 2,7.
+- Лидер по росту налогов: без разовых — Вектор-Торг (+14), с разовыми — Вектор-Пром (+42).
+- Выручка II → III: 2295 → 2538.
+- Каждое число в ответе раскрывается до компаний, сумма разбивки равна числу.
+- Уточнение меняет и текст, и расчёт.
+- Нигде нет прогнозов и сведений, которых нет в данных.
+- Ширина 1440 px.
+
+## 9. Уточнить у заказчика
+
+- Налоговая нагрузка — сумма или доля от выручки.
+- С какого срока данные считаются устаревшими.
+- Откуда брать остатки денег и долю «Меридиана» у Вектор-Строй.
+- Кому доступны отчёты и где их хранить.
+</script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="tabs" id="tabs">
+  <button data-tab="proto" class="on">Прототип</button>
+  <button data-tab="spec">Описание</button>
+</div>
+  <div class="meta">ФИО: Пьянов Вадим · Дата: 11.12.2026 · Затраченное время: 4 ч</div>
+</header>
+
+<section id="t-proto">
+  <div class="app">
+    <div class="nav">
+      <button data-go="report">Отчёт</button>
+      <button data-go="reports">Все отчёты</button>
+    </div>
+      <div id="datebox" class="datebox"></div>
+    <div class="body"><div class="screen" id="screen"></div>
+    <aside class="aside hidden" id="aside"><div class="chatbar" id="chatbar"><form class="ask" data-form="chat"><textarea name="t" rows="1" autocomplete="off" placeholder="Спросите или уточните"></textarea><span class="ask-icons"><button type="submit" aria-label="Отправить" title="Отправить"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 6v5a3 3 0 0 1-3 3H6"/><path d="M10 10l-4 4 4 4"/></svg></button><button type="button" aria-label="Голосовой ввод" title="Голосовой ввод"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/></svg></button></span></form><details class="recent" id="recent"><summary>Последние вопросы</summary><div id="suggest"></div></details></div><div id="warnbox"></div></aside></div>
+  </div>
+</section>
+
+<section id="t-spec" class="hidden">
+<div class="doc">
+<h2>Описание для разработки</h2>
+<h3>Экраны</h3>
+<ul>
+<li>Отчёт</li>
+<li>Отчёт с диалогом</li>
+<li>Все отчёты</li>
+<li>Сохранённый отчёт</li>
+</ul>
+<h3>Уточнения</h3>
+<p>Обычно всю необходимую информацию я уточняю лично с разработчиками или, исходя из потребностей, прикладываю к задаче. На данный момент потребности не очень понятны, поэтому я прикладываю md-файл, в котором есть всё для них необходимое.</p>
+<div class="md-file"><button class="link" data-md="open">vektor-razrabotka.md</button><button data-md="save">Скачать</button></div>
+<div id="t-wish">
+<h2>Пожелание: «Пусть система сразу пишет, что делать»</h2>
+<p>Пожелание обоснованно и прозвучало вовремя — до того, как были приняты ключевые решения. Поэтому я его уточнил и реализовал.</p>
+</div>
+<div id="t-rejected">
+<h2>Отклонённые варианты</h2>
+<ul>
+<li><b>Чистый чат с текстовыми ответами:</b> цифры тонут в тексте, ответ трудно проверить и превратить в обновляемый отчёт.</li>
+<li><b>Дашборд-конструктор с фильтрами вместо вопроса:</b> повторяет типовые отчёты и заставляет директора самому искать причину.</li>
+<li><b>Общий «процент достоверности» ответа:</b> «82 %» нечем обосновать; ссылка на источник у чисел и явное «Нет данных» честнее.</li>
+</ul>
+</div>
+</div>
+</section>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+// Исходные данные задания, млн ₽
+const D=[
+ {id:'prom',n:'Вектор-Пром',r2:820,r3:860,in3:845,d2:140,d3:155,t2:70,t3:112,paid:112,pen:0},
+ {id:'torg',n:'Вектор-Торг',r2:610,r3:825,in3:590,d2:95,d3:330,t2:60,t3:74,paid:41,pen:1.9},
+ {id:'log',n:'Вектор-Логистик',r2:230,r3:245,in3:238,d2:40,d3:47,t2:25,t3:27,paid:27,pen:0},
+ {id:'serv',n:'Вектор-Сервис',r2:85,r3:88,in3:86,d2:12,d3:14,t2:8,t3:9,paid:9,pen:0},
+ {id:'stroy',n:'Вектор-Строй',r2:390,r3:405,in3:330,d2:120,d3:195,t2:42,t3:46,paid:30,pen:0.8},
+ {id:'agro',n:'Вектор-Агро',r2:160,r3:115,in3:110,d2:30,d3:35,t2:21,t3:14,paid:14,pen:0}
+];
+const ONEOFF={prom:38};
+const COLS={r2:'Выручка за II кв.',r3:'Выручка за III кв.',in3:'Поступления за III кв.',d2:'ДЗ 30.06.2026',d3:'ДЗ 30.09.2026',t2:'Налоги за II кв.',t3:'Налоги за III кв.',paid:'Уплачено в срок',unpaid:'Не уплачено',pen:'Пени за III кв.',once:'в т. ч. разовый'};
+const Q={
+ 1:'Почему в III квартале нам не хватило средств на уплату налогов в срок, хотя выручка выросла?',
+ 2:'Какая компания группы больше всех нарастила налоговую нагрузку в III квартале?',
+ 3:'Сравни выручку группы за II и III кварталы.',
+ 4:'Сколько пеней заплатила группа в III квартале и из-за чего?',
+ 5:'Есть ли у нас контрагенты, от которых зависят сразу несколько компаний группы?'
+};
+const SHORT={1:'Не уплачено в срок, III кв.',2:'Рост налоговой нагрузки, III кв.',3:'Выручка: II и III кварталы',4:'Пени за III квартал',5:'Общие контрагенты группы'};
+const TYPICAL=[
+ {n:'Выручка и поступления по компаниям',c:['r2','r3','in3']},
+ {n:'ДЗ',c:['d2','d3']},
+ {n:'Налоги и пени',c:['t2','t3','paid','pen']}
+];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f=v=>(Math.round(v*10)/10).toLocaleString('ru-RU');
+const sg=v=>(v>0?'+':v<0?'−':'')+f(Math.abs(v));
+const rub=v=>Math.round(v*1e6).toLocaleString('ru-RU')+'\u00a0₽';
+const srub=v=>(v>0?'+':v<0?'−':'')+rub(Math.abs(v));
+const sum=(a,k)=>a.reduce((s,c)=>s+val(c,k),0);
+const val=(c,k)=>k==='unpaid'?c.t3-c.paid:k==='once'?(ONEOFF[c.id]||0):c[k];
+const byId=id=>D.find(c=>c.id===id);
+const has=(a,id)=>a.some(c=>c.id===id);
+const names=a=>a.map(c=>c.n).join(', ');
+
+let state={screen:'report',qs:['III'],months:false,chat:[],q:null,p:null,log:[],actions:[],report:null,typical:null};
+let reports=[];
+try{reports=JSON.parse(localStorage.getItem('vector-reports-2')||'[]')}catch(e){}
+const defaults=()=>({scope:'all',noOnce:true,metric:'abs'});
+const pick=p=>p.scope==='all'?D:p.scope==='noagro'?D.filter(c=>c.id!=='agro'):p.scope==='trade'?[byId('torg')]:[byId(p.scope)];
+const scopeName=p=>p.scope==='all'?'вся группа':p.scope==='noagro'?'без Вектор-Агро':p.scope==='trade'?'только торговые (Вектор-Торг)':'только '+byId(p.scope).n;
+const ALLQ=['I','II','III','IV'],DATAQ=['II','III'];
+const selected=p=>p.qs||['III'];
+const quarters=p=>selected(p).filter(q=>DATAQ.includes(q));
+const periodLabel=p=>selected(p).join(', ')+' кв. 2026';
+const title=(q,p)=>q?Q[q]:'Сводный отчёт за '+periodLabel(p);
+function periodNotes(p){
+  const miss=selected(p).filter(q=>!DATAQ.includes(q));
+  return miss.length?[`${miss.join(' и ')} кв. 2026: нет данных`]:[];
+}
+SHORT[0]='Сводный отчёт';
+
+/* ---------- ответы: всё считается из D ---------- */
+const F=(type,text,cols,rows,formula,notes)=>({type,text,cols,rows:rows.map(c=>c.id),formula,notes:notes||[]});
+const K=(label,v,sub,ev,bad)=>({label,v,sub,ev,bad});
+function warnings(set,cols){
+  const w=[];
+  if(has(set,'agro')&&cols!=='q5')w.push('Вектор-Агро: используются данные за июль и август 2026, за сентябрь 2026 данных нет','Вектор-Агро: ДЗ на 31.08.2026 — 35 000 000 ₽. На 30.09.2026 данных нет.');
+  if(has(set,'log'))w.push('Вектор-Логистик: нет данных начиная с 30.11.2026');
+  if(has(set,'prom'))w.push('Вектор-Пром: в августе 2026 уплатил отсроченные налоги за 2025 год на сумму 38 000 000 ₽. Итого налоги за III кв. — 112 000 000 ₽, без отсроченного налога — 74 000 000 ₽. Подробных данных о причине отсрочки нет.');
+  return w;
+}
+const Q3COLS=['r3','in3','d3','t3','paid','unpaid','pen'];
+const isPart=(cols,ids)=>ids.includes('agro')&&cols.some(k=>Q3COLS.includes(k));
+const PART='<span class="part">Вектор-Агро: 2 мес. из 3</span>';
+const partTag='<span class="part">2 мес. из 3</span>';
+function bars(rows,series){
+  const q3=series.some(x=>Q3COLS.includes(x.k));
+  const max=Math.max(1,...rows.map(c=>Math.max(...series.map(s=>val(c,s.k)))));
+  return '<div class="legend">'+series.map(s=>`<span><i class="${s.cls}"></i>${s.l}</span>`).join('')+'</div><div class="bars">'+
+  rows.map(c=>`<div class="b"><span>${c.n}</span><div class="track">${series.map(s=>`<div class="seg"><i class="${s.cls}" style="width:${val(c,s.k)/max*100}%"></i></div>`).join('')}</div><span class="nums">${series.map(s=>`<span>${rub(val(c,s.k))}</span>`).join('')}</span></div>`).join('')+'</div>';
+}
+
+// график: шесть полос на компанию, по одной на каждый показатель из карточек
+function companyChart(S,q){
+  const two=q==='II',sumq=q==='both',none=()=>null;
+  const SER=[['Выручка',c=>two?c.r2:c.r3],['Поступления',two?none:c=>c.in3],['Общая ДЗ',c=>two?c.d2:c.d3],['Налоги к уплате',c=>two?c.t2:c.t3],['Не уплачено в срок',two?none:c=>c.t3-c.paid],['Пени',two?none:c=>c.pen]];
+  if(sumq){
+    SER[0]=['Выручка за II + III кв.',c=>c.r2+c.r3];SER[1][0]='Поступления за III кв.';SER[3]=['Налоги за II + III кв.',c=>c.t2+c.t3];
+    SER[4][0]='Не уплачено в III кв.';SER[5][0]='Пени за III кв.';
+  }
+  const max=Math.max(1,...S.flatMap(c=>SER.map(x=>x[1](c)||0)));
+  return '<div class="legend">'+SER.map((x,i)=>`<span data-k="${i+1}"><i class="k${i+1}"></i>${x[0]}</span>`).join('')+'</div><div class="cc">'+
+    S.map(c=>`<div class="cc-row"><span class="cc-name">${c.n}</span><div>${SER.map((x,i)=>{const v=x[1](c),w=v/max*100;return `<div class="cc-line" data-k="${i+1}">${v?`<i class="k${i+1}" style="width:${w}%"></i>`:`<i class="k${i+1}" style="width:2px"></i><em class="cc-zero">${x[0]}: ${v===null?'нет данных':'0 ₽'}</em>`}<span class="cc-tip" style="left:min(calc(${w}% + 6px),calc(100% - var(--tip)))">${x[0]}: <b>${v===null?'нет данных':rub(v)}</b>${!two&&i===2&&c.id==='agro'?' на 31.08':''}</span></div>`}).join('')}</div></div>`).join('')+'</div>';
+}
+
+// начало общего вывода: динамика выручки по сопоставимым компаниям
+const pct=(set,a,b)=>(sum(set,b)/sum(set,a)-1)*100;
+const gapSub=S=>{const g=sum(S,'r3')-sum(S,'in3');return 'Прирост ДЗ за III кв. '+(g>0?'— '+rub(g):g<0?'— снижение на '+rub(-g):'— нет')};
+const unpaidSub=S=>byCompany(S,c=>c.t3-c.paid)||'налоги уплачены в срок';
+const penSub=S=>byCompany(S,c=>c.pen)||'пеней нет';
+const onceSub=S=>has(S,'prom')?', из них разовые Вектор-Пром '+rub(38):'';
+const byCompany=(S,fn)=>S.map(c=>[c.n,fn(c)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(x=>x[0]+' — '+rub(x[1])).join('; ');
+// строки общего вывода: [что, сумма, из чего складывается, выделить]
+function moneyLines(S,qs){
+  const has2=qs.includes('II'),has3=qs.includes('III'),L=[],agro=has(S,'agro');
+  if(!has3){
+    L.push(['Выручка за II квартал',rub(sum(S,'r2')),'']);
+    L.push(['Поступления','нет данных','']);
+    L.push(['ДЗ на 30.06.2026',rub(sum(S,'d2')),byCompany(S,c=>c.d2)]);
+    L.push(['Налоги к уплате',rub(sum(S,'t2')),'Сколько уплачено в срок — нет данных']);
+    return L;
+  }
+  const owed=sum(S,'r3')-sum(S,'in3'),unpaid=sum(S,'unpaid'),pen=sum(S,'pen'),diff=sum(S,'r3')-sum(S,'r2');
+  if(has2)L.push(['Выручка за II квартал',rub(sum(S,'r2')),'']);
+  L.push(['Выручка за III квартал',rub(sum(S,'r3')),
+    (diff>=0?'На '+rub(diff)+' больше, чем во II квартале':'На '+rub(-diff)+' меньше, чем во II квартале')+(agro?'. Вектор-Агро — только за июль и август 2026':'')]);
+  L.push(['Поступления за III квартал',rub(sum(S,'in3')),'']);
+  L.push(['Прирост ДЗ',rub(owed),byCompany(S,c=>c.r3-c.in3),true]);
+  L.push(['ДЗ на 30.09.2026',rub(sum(S,'d3')),'На 30.06.2026 было '+rub(sum(S,'d2'))+(has(S,'torg')?'. По Вектор-Торг на «Меридиан» приходится ≈ '+rub(214.5)+', отсрочка платежа 90 дней':'')]);
+  if(has2)L.push(['Налоги к уплате за II квартал',rub(sum(S,'t2')),'']);
+  L.push(['Налоги к уплате за III квартал',rub(sum(S,'t3')),has(S,'prom')?'Из них '+rub(38)+' — разовое плановое погашение отсрочки Вектор-Пром':'']);
+  L.push(['Уплачено в срок',rub(sum(S,'paid')),'']);
+  L.push(['Не уплачено в срок',rub(unpaid),unpaid>0?byCompany(S,c=>c.t3-c.paid):'',unpaid>0]);
+  L.push(['Пени',rub(pen),byCompany(S,c=>c.pen),pen>0]);
+  return L;
+}
+const BUILD={
+0(p){
+  const S=pick(p),cmp=S.filter(c=>c.id!=='agro'),qs=quarters(p),cur=qs.includes('III'),notes=periodNotes(p);
+  if(!qs.length){
+    const no=F('none',`За ${periodLabel(p)} данных нет. Есть только II и III кварталы 2026 года.`,['r2','r3'],S,'—');
+    return {short:no.text,warn:[],kpis:[],chartTitle:'',chart:'',findings:[no],actions:[]};
+  }
+  if(qs.length===2){
+    const unpaid=sum(S,'unpaid'),rev=sum(S,'r2')+sum(S,'r3'),tax=sum(S,'t2')+sum(S,'t3'),pen=sum(S,'pen'),dd=sum(S,'d3')-sum(S,'d2');
+    const findings=[F('calc',`ДЗ: ${rub(sum(S,'d2'))} на 30.06.2026 → ${rub(sum(S,'d3'))} на 30.09.2026 (${srub(dd)}).`,['d2','d3'],S,'Остатки на даты, не суммируются')];
+    if(unpaid>0)findings.push(F('fact',`Не уплачено в срок в III кв. ${rub(unpaid)} налогов, пени ${rub(pen)}.`,['t3','paid','unpaid','pen'],S,'Налоги − уплачено в срок'));
+    if(has(S,'prom'))findings.push(F('fact','В налогах Вектор-Пром за III кв. 38 000 000 ₽ — разовое плановое погашение отсрочки.',['t2','t3','once'],[byId('prom')],'Из дополнительных сведений'));
+    return {short:`Выручка за II + III кв. <b>${rub(sum(S,'r2')+sum(S,'r3'))}</b>, в III кв. ${sum(S,'r3')>=sum(S,'r2')?'выросла':'снизилась'} на <b>${f(Math.abs(pct(S,'r2','r3')))} %</b><br>Налоги к уплате за II + III кв. <b>${rub(sum(S,'t2')+sum(S,'t3'))}</b><br>Не уплачено в срок в III кв. <b>${rub(unpaid)}</b>, за II кв. нет данных<br>Начислены пени в III кв. <b>${rub(sum(S,'pen'))}</b>, за II кв. нет данных<br>Общая ДЗ на 30.09.2026 <b>${rub(sum(S,'d3'))}</b>, выросла на <b>${rub(sum(S,'d3')-sum(S,'d2'))}</b> ко II кв.`,lines:moneyLines(S,qs),
+      warn:notes.concat([
+        'Нет данных о поступлениях за II квартал',
+        'Нет данных об уплате налогов в срок и пенях за II квартал'
+      ],warnings(S).map(w=>w
+        .replace('используются данные за июль и август 2026','используются данные за II квартал, июль и август 2026')
+        .replace(/Итого налоги за III кв\.[^.]*отсроченного налога — [^.]*₽\./,`Итого налоги за II + III кв. — ${rub(sum([byId('prom')],'t2')+sum([byId('prom')],'t3'))}, без отсроченного налога — ${rub(sum([byId('prom')],'t2')+sum([byId('prom')],'t3')-38)}.`))),
+      kpis:[K('Выручка',rub(rev),sg(pct(S,'r2','r3'))+' % в III кв. ко II кв.',F('calc','Выручка за два квартала',['r2','r3'],S,'II квартал + III квартал')),
+        K('Поступления',rub(sum(S,'in3')),gapSub(S),F('calc','Поступления за III квартал',['r3','in3'],S,'Выручка − поступления')),
+        K('Общая ДЗ',rub(sum(S,'d3')),'на 30.09.2026',findings[0],sum(S,'d3')>sum(S,'d2')),
+        K('Налоги к уплате за II + III кв.',rub(tax),'из них уплачено в срок в III кв. '+rub(sum(S,'paid')),F('calc','Налоги к уплате',['t2','t3','paid'],S,'Сумма по компаниям')),
+        K('Не уплачено в срок',rub(unpaid),'',F('calc','Не уплачено в срок за III квартал',['t3','unpaid'],S,'Налоги − уплачено в срок'),unpaid>0),
+        K('Пени',rub(sum(S,'pen')),'',F('calc','Пени за III квартал',['unpaid','pen'],S,'Сумма за III квартал'),sum(S,'pen')>0)],
+      chartTitle:'Показатели по компаниям',chart:companyChart(S,'both'),findings,actions:[]};
+  }
+  const ev=(label,cols,rows)=>F('calc',label,cols,rows||S,'Сумма по компаниям выборки');
+  const grow=(a,b)=>{if(!cmp.length)return 'несопоставимо';const g=pct(S,a,b);return sg(g)+' % ко II кв.'};
+  if(!cur){
+    // II квартал в той же структуре, что и III; чего нет в данных, так и пишем
+    const no=F('none','За II квартал нет данных о поступлениях, уплате налогов в срок и пенях.',['r2','d2','t2'],S,'—');
+    const dz=F('calc',`ДЗ на 30.06.2026: ${rub(sum(S,'d2'))}.`,['d2'],S,'Остаток на дату');
+    const NA='Нет данных';
+    return {short:`Изменение выручки ко I кв. <b>нет данных</b><br>Не уплачено в срок <b>нет данных</b><br>Начислены пени <b>нет данных</b><br>Общая ДЗ на 30.06.2026 <b>${rub(sum(S,'d2'))}</b>`,lines:moneyLines(S,qs),
+      warn:notes.concat([
+        'Нет данных о поступлениях за II квартал',
+        'Нет данных об уплате налогов в срок и пенях за II квартал',
+        'Нет данных о выручке за I квартал, сравнить II квартал не с чем',
+        has(S,'torg')?'Вектор-Торг: сведения о покупателе ООО «Меридиан» есть только на 30.09.2026':'',
+        has(S,'prom')?'Вектор-Пром: отсроченные налоги за 2025 год уплачены в августе 2026 и в налоги за II квартал не входят':''
+      ].filter(Boolean),warnings(S).filter(w=>w.includes('Вектор-Логистик'))),
+      kpis:[K('Выручка',rub(sum(S,'r2')),'ко I кв. — нет данных',ev('Выручка',['r2'])),K('Поступления',NA,'',no),K('Общая ДЗ',rub(sum(S,'d2')),'на 30.06.2026',dz),
+        K('Налоги к уплате за II кв.',rub(sum(S,'t2')),'из них уплачено в срок — нет данных',ev('Налоги',['t2'])),K('Не уплачено в срок',NA,'',no),K('Пени',NA,'',no)],
+      chartTitle:'Показатели по компаниям',chart:companyChart(S,'II'),findings:[dz,no],actions:[]};
+  }
+  const unpaid=sum(S,'unpaid'),pen=sum(S,'pen'),dd=sum(S,'d3')-sum(S,'d2');
+  const findings=[F('calc',`ДЗ за квартал: ${rub(sum(S,'d2'))} → ${rub(sum(S,'d3'))} (${srub(dd)}).`,['d2','d3'],S,'ДЗ 30.09.2026 − ДЗ 30.06.2026')];
+  if(unpaid>0)findings.push(F('fact',`Не уплачено в срок ${rub(unpaid)} налогов, пени ${rub(pen)}.`,['t3','paid','unpaid','pen'],S,'Налоги − уплачено в срок'));
+  if(has(S,'prom'))findings.push(F('fact','В налогах Вектор-Пром 38 000 000 ₽ — разовое плановое погашение отсрочки.',['t2','t3','once'],[byId('prom')],'Из дополнительных сведений'));
+  return {short:unpaid>0?`Не уплачено в срок <b>${rub(unpaid)}</b> налогов. ${sum(S,'pen')>0?'Начислены пени <b>'+rub(sum(S,'pen'))+'</b>. ':''}Общая ДЗ выросла на <b>${rub(sum(S,'r3')-sum(S,'in3'))}</b> ко II кв.`:'Налоги уплачены в срок.',lines:moneyLines(S,qs),
+    warn:notes.concat(warnings(S)),
+    kpis:[K('Выручка',rub(sum(S,'r3')),grow('r2','r3'),ev('Выручка',['r2','r3'])),K('Поступления',rub(sum(S,'in3')),gapSub(S),ev('Поступления',['r3','in3'])),K('Общая ДЗ',rub(sum(S,'d3')),'на 30.09.2026',findings[0],dd>0),
+      K('Налоги к уплате за III кв.',rub(sum(S,'t3')),'из них уплачено в срок '+rub(sum(S,'paid')),ev('Налоги',['t2','t3','paid'])),K('Не уплачено в срок',rub(unpaid),'',ev('Уплата в срок',['t3','unpaid']),unpaid>0),K('Пени',rub(pen),'',ev('Пени',['unpaid','pen']),pen>0)],
+    chartTitle:'Показатели по компаниям',chart:companyChart(S),findings,actions:[]};
+},
+1(p){
+  const S=pick(p),debtors=S.filter(c=>c.t3>c.paid),unpaid=sum(S,'unpaid'),dd=sum(S,'d3')-sum(S,'d2'),gap=sum(S,'r3')-sum(S,'in3');
+  const findings=[];
+  // три коротких абзаца: куда ушли деньги, что не уплачено, вероятная причина
+  const grew=debtors.filter(c=>c.d3>c.d2).map(c=>c.n+' +'+rub(c.d3-c.d2));
+  const short=debtors.length
+   ?`${sum(S,'r3')>sum(S,'r2')?'Выручка выросла, но поступления отстали':'Поступления отстали от выручки'}: ДЗ увеличилась на <b>${rub(dd)}</b>${S.length>1&&grew.length?', из них '+grew.join(' и '):''}<br><br>В срок не уплачено <b>${rub(unpaid)}</b> налогов: ${debtors.map(c=>c.n+' — '+rub(c.t3-c.paid)).join(', ')}`
+   :`В выборке «${scopeName(p)}» не уплаченного в срок нет: налоги ${rub(sum(S,'t3'))} уплачены в срок полностью`;
+  const cause=has(debtors,'torg')?`<br><br>Вероятная причина — отсрочка для ООО «Меридиан»: с июля 2026 он платит Вектор-Торг через 90 дней вместо 30. <span>На</span> 30.09.2026 ДЗ составляет ${rub(byId('torg').d3*.65)}`:'';
+  findings.push(F('calc',`Выручка III кв. ${rub(sum(S,'r3'))}, а поступило ${rub(sum(S,'in3'))}: разница ${rub(gap)} — прирост ДЗ (${rub(sum(S,'d2'))} → ${rub(sum(S,'d3'))}).`,['r3','in3','d2','d3'],S,'ДЗ на конец = ДЗ на начало + выручка − поступления'));
+  if(has(S,'torg')){
+    findings.push(F('fact','Вектор-Торг: 65 % ДЗ на 30.09.2026 приходится на ООО «Меридиан», с июля 2026 ему дают отсрочку 90 дней вместо 30.',['r2','r3','in3','d2','d3'],[byId('torg')],'330 000 000 ₽ × 65 % ≈ 214 500 000 ₽',['Источник: «Дополнительные сведения», Вектор-Торг.']));
+    findings.push(F('hyp','Вероятная причина по Вектор-Торг: при отсрочке 90 дней поступления за отгрузки июля 2026 приходятся уже на октябрь 2026.',['d2','d3','t3','paid'],[byId('torg')],'Сопоставление срока отсрочки с границей квартала',['У Вектор-Торг не уплачено в срок 33 000 000 ₽ налогов. Что причина в ДЗ «Меридиана» — не доказано.','Вектор-Торг: ДЗ «Меридиана» — 214 500 000 ₽. Просрочена ли она, в данных нет.']));
+  }
+  if(has(S,'stroy'))findings.push(F('hyp','Вектор-Строй: ДЗ выросла на 75 000 000 ₽, основной заказчик — тоже «Меридиан». Его доля в ДЗ неизвестна.',['d2','d3','t3','paid'],[byId('stroy')],'195 000 000 ₽ − 120 000 000 ₽ = 75 000 000 ₽',['Вектор-Строй: ДЗ выросла на 75 000 000 ₽. По какому покупателю, в данных нет.']));
+  if(has(S,'prom'))findings.push(F('fact','Налоги Вектор-Пром выросли из-за планового разового погашения отсрочки 38 000 000 ₽. Вектор-Пром уплатил всё в срок — это не причина того, что в других компаниях налоги не уплачены в срок.',['t2','t3','once','paid'],[byId('prom')],'112 000 000 ₽ − 38 000 000 ₽ = 74 000 000 ₽ регулярных налогов',['Уплачивают ли компании группы налоги из общих денег, в данных нет.']));
+  findings.push(F('none','Остатки денег, расходы на поставщиков и зарплату неизвестны: полную картину движения денег построить нельзя.',['in3','t3','paid'],S,'—'));
+  return {short:short+cause,warn:warnings(S),
+   kpis:[K('Не уплачено в срок',rub(unpaid),'из '+rub(sum(S,'t3')),findings[0].type&&F('calc','Налоги, не уплаченные в срок',['t3','unpaid'],S,'Налоги III кв. − уплачено в срок'),unpaid>0),
+    K('Прирост ДЗ',srub(dd),rub(sum(S,'d2'))+' → '+rub(sum(S,'d3')),findings[0]),
+    K('Выручка III кв.',rub(sum(S,'r3')),'II кв.: '+rub(sum(S,'r2')),F('calc','Выручка по выборке',['r2','r3'],S,'Сумма по компаниям')),
+    K('Поступления III кв.',rub(sum(S,'in3')),f(sum(S,'in3')/sum(S,'r3')*100)+' % выручки',F('calc','Поступления против выручки',['r3','in3'],S,'Поступления ÷ выручка'))],
+   chartTitle:'Выручка и поступления в III квартале',
+   chart:companyChart(S),
+   findings,
+   actions:debtors.length?actionsFor(S):[]};
+},
+2(p){
+  const S=pick(p),cmp=S.filter(c=>c.id!=='agro'),once=c=>p.noOnce?val(c,'once'):0;
+  const share=p.metric==='share';
+  const delta=c=>share?((c.t3-once(c))/c.r3-c.t2/c.r2)*100:c.t3-once(c)-c.t2;
+  const dfmt=v=>share?sg(v)+' п. п.':srub(v);
+  const rank=[...cmp].sort((a,b)=>delta(b)-delta(a)),top=rank[0];
+  const how=share?'доля налогов в выручке':'сумма налогов к уплате';
+  let short;
+  if(!top)short='Вектор-Агро нельзя сравнивать: II квартал — 3 месяца, III — только 2.';
+  else short=`${cmp.length>1?'Больше всех нарастил':'В выборке одна компания:'} <b>${top.n}: ${dfmt(delta(top))}</b> (${how}${p.noOnce?', без разовых платежей':''}).`+
+    
+    '';
+  const cols=['r2','r3','t2','t3','once'];
+  const findings=rank.slice(0,3).map(c=>F('calc',`${c.n}: ${dfmt(delta(c))} — ${share?f(c.t2/c.r2*100)+' % → '+f((c.t3-once(c))/c.r3*100)+' % выручки':rub(c.t2)+' → '+rub(c.t3-once(c))}.`,cols,[c],share?'Налоги III ÷ выручка III − налоги II ÷ выручка II'+(p.noOnce?' (разовые вычтены)':''):'Налоги III'+(p.noOnce?' − разовые':'')+' − налоги II'));
+  if(has(S,'prom'))findings.push(F('fact','38 000 000 ₽ в налогах Вектор-Пром за III кв. — погашение отсрочки 2025 года, платёж запланирован заранее.',cols,[byId('prom')],'Входит в графу «Налоги, III кв.»'));
+  findings.push(F('none','«Налоговая нагрузка» в задании не определена. Можно считать в рублях или долей выручки — переключите в диалоге.',cols,S,'—'));
+  const max=Math.max(1,...cmp.map(c=>Math.abs(share?((c.t3/c.r3)-(c.t2/c.r2))*100:c.t3-c.t2)));
+  const chart='<div class="legend"><span><i class="c2"></i>Регулярное изменение</span><span><i class="hatch"></i>Разовый платёж</span><span><i class="c3"></i>Снижение</span></div><div class="bars">'+
+    rank.map(c=>{const full=share?(c.t3/c.r3-c.t2/c.r2)*100:c.t3-c.t2;const reg=share?((c.t3-val(c,'once'))/c.r3-c.t2/c.r2)*100:c.t3-val(c,'once')-c.t2;const extra=full-reg;
+      return `<div class="b"><span>${c.n}</span><div class="seg" style="height:16px"><i class="${reg<0?'c3':'c2'}" style="width:${Math.abs(reg)/max*100}%"></i><i class="hatch" style="width:${extra/max*100}%"></i></div><span class="nums"><span>${share?sg(reg):srub(reg)}</span>${extra?`<span class="mut">с разовым ${share?sg(full):srub(full)}</span>`:''}</span></div>`}).join('')+'</div>';
+  const w=warnings(S);if(has(S,'agro'))w[0]='Вектор-Агро не участвует в сравнении нагрузки: её налоги 14 000 000 ₽ — только за 2 месяца из 3.';
+  return {short,warn:w,
+    kpis:top?[K('Лидер роста',top.n.replace('Вектор-',''),dfmt(delta(top)),findings[0]),
+      K('Налоги II кв.',rub(sum(cmp,'t2')),'сопоставимые компании',F('calc','Налоги II кв.',cols,cmp,'Сумма')),
+      K('Налоги III кв.',rub(sum(cmp,'t3')),'вместе с разовыми',F('calc','Налоги III кв.',cols,cmp,'Сумма')),
+      K('Разовые платежи',rub(sum(cmp,'once')),'запланированы заранее',F('fact','Разовые платежи',cols,cmp,'Из дополнительных сведений'))]:[],
+    chartTitle:'Изменение к II кварталу, '+(share?'п. п. от выручки':'₽'),chart:top?chart:'',findings,actions:top?taxActions(top):[]};
+},
+3(p){
+  const S=pick(p),cmp=S.filter(c=>c.id!=='agro'),a=sum(S,'r2'),b=sum(S,'r3'),d=b-a;
+  const partial=has(S,'agro')&&cmp.length>0;
+  const top=[...cmp].sort((x,y)=>(y.r3-y.r2)-(x.r3-x.r2))[0];
+  const findings=[];
+  let short,kpis=[];
+  if(!cmp.length){
+    short='Темп роста Вектор-Агро посчитать нельзя: 160 000 000 ₽ за 3 месяца против 115 000 000 ₽ за 2.';
+    findings.push(F('none','У Вектор-Агро в III квартале только 2 месяца из 3.',['r2','r3'],S,'Сравниваются 3 месяца и 2 месяца — не использовать для выводов',['Сентябрь не достраивается прогнозом.']));
+  }else{
+    const g=pct(S,'r2','r3'),gc=pct(cmp,'r2','r3');
+    short=`Выручка ${scopeName(p)==='вся группа'?'группы ':''}${d>=0?'выросла':'снизилась'} с <b>${rub(a)}</b> до <b>${rub(b)}</b>: <b>${sg(g)} %</b>.`
+      
+      +(cmp.length>1?` Больше всего прибавил ${top.n}: ${srub(top.r3-top.r2)}.`:'');
+    findings.push(F('calc',`${partial?'Вся выборка вместе с Вектор-Агро':'Выручка'}: ${rub(a)} → ${rub(b)}, ${srub(d)}.`,['r2','r3'],S,'Сумма III − сумма II',
+      partial?['У Вектор-Агро в III квартале учтены только июль и август 2026.','Сентябрь не достраивается прогнозом.']:[]));
+    if(partial)findings.push(F('calc',`По компаниям с полным кварталом: ${rub(sum(cmp,'r2'))} → ${rub(sum(cmp,'r3'))}, ${sg(gc)} %.`,['r2','r3'],cmp,'Три месяца сравниваются с тремя'));
+    if(cmp.length>1)findings.push(F('calc',`${top.n} прибавил больше всех: ${srub(top.r3-top.r2)}.`,['r2','r3'],[top],'Выручка III − выручка II'));
+    findings.push(F('calc',`Рост выручки не равен росту поступлений: поступило ${rub(sum(S,'in3'))} из ${rub(b)}.`,['r3','in3'],S,'Поступления ÷ выручка'));
+    kpis=[K('II квартал',rub(a),'по выборке',F('calc','Выручка II квартала',['r2'],S,'Сумма по компаниям')),K('III квартал',rub(b),'по выборке',findings[0]),
+      K('Изменение',sg(g)+' %',srub(d),findings[0]),
+      partial?K('С полным кварталом',sg(gc)+' %','5 компаний без Вектор-Агро',findings[1])
+        :K('Поступления III кв.',rub(sum(S,'in3')),f(sum(S,'in3')/b*100)+' % выручки',F('calc','Поступления',['r3','in3'],S,'Сумма'))];
+  }
+  return {short,warn:warnings(S),kpis,
+    chartTitle:'Выручка по компаниям',chart:bars(S,[{k:'r2',l:'II квартал',cls:'c1'},{k:'r3',l:'III квартал',cls:'c2'}]),findings,actions:[]};
+},
+4(p){
+  const S=pick(p),pen=S.filter(c=>c.pen>0),total=sum(S,'pen');
+  const short=pen.length?`Пени за III кв. — <b>${rub(total)}</b>: ${pen.map(c=>c.n+' '+rub(c.pen)).join(', ')}. Причина — налоги ${rub(sum(pen,'unpaid'))} не уплачены в срок.`
+    :`По выборке «${scopeName(p)}» пеней в имеющихся данных нет.`;
+  const findings=[F('calc',`Всего пеней: ${rub(total)}.`,['pen'],S,'Сумма по компаниям')];
+  pen.forEach(c=>findings.push(F('fact',`${c.n}: не уплачено в срок ${rub(c.t3-c.paid)} из ${rub(c.t3)}, пени ${rub(c.pen)}.`,['t3','paid','unpaid','pen'],[c],'Налоги − уплачено в срок')));
+  if(has(pen,'torg'))findings.push(F('hyp','Почему у Вектор-Торг не уплачено в срок: вероятно, задержаны поступления от «Меридиана» (отсрочка 90 дней).',['r3','in3','d2','d3'],[byId('torg')],'ДЗ выросла на 235 000 000 ₽',['Нет данных об остатках денег и сроках поступлений.']));
+  if(has(pen,'stroy'))findings.push(F('hyp','Почему не заплатил Вектор-Строй: ДЗ выросла на 75 000 000 ₽; связь с «Меридианом» возможна, но не подтверждена.',['r3','in3','d2','d3'],[byId('stroy')],'ДЗ: 120 000 000 ₽ → 195 000 000 ₽',['Вектор-Строй: ДЗ — 195 000 000 ₽. Какая часть приходится на «Меридиан», в данных нет.']));
+  return {short,warn:warnings(S),
+    kpis:[K('Пени, III кв.',rub(total),'по выборке',{...findings[0],cols:['unpaid','pen']},total>0),K('Не уплачено в срок',rub(sum(S,'unpaid')),'за III кв.',F('calc','Неуплата',['t3','unpaid'],S,'Налоги − уплачено в срок')),K('Компаний с пенями',pen.length,'из '+S.length,findings[0])],
+    chartTitle:'Налоги III квартала: уплачено в срок и нет',chart:bars(S,[{k:'paid',l:'Уплачено в срок',cls:'c1'},{k:'unpaid',l:'Не уплачено',cls:'c3'}]),findings,
+    actions:pen.length?penActions(pen):[]};
+},
+5(p){
+  const S=pick(p),dep=S.filter(c=>c.id==='torg'||c.id==='stroy');
+  const torg=byId('torg'),stroy=byId('stroy');
+  const short=dep.length>1?'Да, по имеющимся сведениям один: <b>ООО «Меридиан»</b>. От него зависят Вектор-Торг и Вектор-Строй. У обеих компаний часть налогов не уплачена в срок.'
+    :dep.length?`В выборке одна компания, связанная с «Меридианом»: ${dep[0].n}.`:'В выборке нет известных связей с общими контрагентами.';
+  const findings=[];
+  if(has(S,'torg'))findings.push(F('fact','Вектор-Торг: ≈ 214 500 000 ₽ (65 % ДЗ на 30.09.2026) приходится на «Меридиан».',['d3'],[torg],'330 000 000 ₽ × 65 %',['Источник: «Дополнительные сведения».']));
+  if(has(S,'stroy'))findings.push(F('fact','Вектор-Строй: «Меридиан» — основной заказчик. Его долю в выручке и ДЗ данные не раскрывают.',['r3','d3'],[stroy],'ДЗ «Меридиана» не вычисляется',['Вектор-Строй: ДЗ — 195 000 000 ₽. Какая часть приходится на «Меридиан», в данных нет.']));
+  findings.push(F('none','По остальным покупателям и по поставщикам сведений нет: других общих контрагентов нельзя ни найти, ни исключить.',['d3'],S,'—'));
+  const node=(c,t)=>`<div class="card" style="width:260px;margin:8px 0"><b>${c.n}</b><div class="small mut">${t}</div></div>`;
+  const chart=dep.length?`<div style="display:flex;align-items:center;justify-content:center"><div>${has(S,'torg')?node(torg,'65 % ДЗ · отсрочка 90 дней · не уплачено 33 000 000 ₽'):''}${has(S,'stroy')?node(stroy,'основной заказчик · доля неизвестна · не уплачено 16 000 000 ₽'):''}</div><div style="width:140px;text-align:center;font-size:30px;color:var(--mut)">⟶</div><div class="card" style="border:2px solid var(--bad)"><b>ООО «Меридиан»</b><div class="small mut">общий покупатель</div></div></div>`:'';
+  return {short,warn:['Контрагенты 4 компаний из 6 неизвестны'].concat(has(S,'log')?warnings(S).filter(w=>w.includes('Вектор-Логистик')):[]),
+    kpis:[K('Общих контрагентов',dep.length>1?1:0,'из известных',findings[0]||findings.at(-1)),...(has(S,'torg')?[K('ДЗ «Меридиана» у Вектор-Торг','≈ '+rub(214.5),'на 30.09.2026',findings[0],true)]:[]),...(has(S,'stroy')?[K('ДЗ «Меридиана» у Вектор-Строй','нет данных','доля не указана',findings.find(x=>x.rows[0]==='stroy'))]:[])],
+    chartTitle:'Связи с общим контрагентом',chart,findings,actions:dep.length?dependActions(dep):[]};
+}
+};
+/* Варианты действий: под заголовком только факт из данных, в деталях расчёт и то, чего в данных нет.
+   Прогнозов эффекта и сведений вне исходных данных нет. */
+const lateList=S=>S.filter(c=>c.t3>c.paid).map(c=>c.n+' '+rub(c.t3-c.paid)).join(', ');
+function taxActions(c){
+  const once=val(c,'once'),reg=c.t3-once-c.t2,late=c.t3-c.paid;
+  const a=[{id:'taxplan',t:`Контролировать уплату налогов ${c.n} в платёжном календаре`,
+    eff:`Налоги к уплате выросли с ${rub(c.t2)} до ${rub(c.t3)}${late>0?', из них в срок не уплачено '+rub(late):', уплачены в срок полностью'}`,
+    why:`${rub(c.t3)} − ${rub(c.paid)} уплачено в срок = ${rub(late)}${once?'. В налогах III кв. есть разовый платёж '+rub(once):''}`,
+    need:'Сроки уплаты и остатки денег'}];
+  if(reg>0)a.push({id:'taxsplit',t:`Разобрать рост налогов ${c.n} по видам`,
+    eff:`Налоги${once?' без разового платежа':''} выросли на ${f(reg/c.t2*100)} %, выручка — на ${f((c.r3/c.r2-1)*100)} %`,
+    why:`Налоги: +${rub(reg)}. Выручка: ${rub(c.r2)} → ${rub(c.r3)}`,need:'Разбивка налогов по видам за II и III кв.'});
+  return a;
+}
+function penActions(pen){
+  return [
+    {id:'payoff',t:'Проверить, погашены ли не уплаченные в срок налоги',
+      eff:`За III кв. в срок не уплачено ${rub(sum(pen,'unpaid'))}: ${lateList(pen)}`,
+      why:`Налоги к уплате минус уплачено в срок. Начислено пеней — ${rub(sum(pen,'pen'))}`,need:'Погашены ли эти налоги после III кв.'},
+    {id:'pencheck',t:'Сверить расчёт пеней',
+      eff:`Пени за III кв.: ${pen.map(c=>c.n+' '+rub(c.pen)).join(', ')}`,
+      why:`Всего ${rub(sum(pen,'pen'))}`,need:'Даты и суммы уплаты, расчёт пеней'}];
+}
+function dependActions(dep){
+  const a=[];
+  if(has(dep,'torg')){
+    const m=byId('torg').d3*.65;
+    a.push({id:'limit',t:'Установить лимит ДЗ на «Меридиан»',
+      eff:`Только по Вектор-Торг это ${rub(m)} — не менее ${f(m/sum(D,'d3')*100)} % ДЗ всей группы`,
+      why:`65 % от ${rub(byId('torg').d3)} = ${rub(m)}. ДЗ группы на 30.09.2026 — ${rub(sum(D,'d3'))}`,need:'Общая ДЗ «Меридиана» по всем компаниям группы'});
+  }
+  if(has(dep,'stroy'))a.push({id:'share',t:'Узнать долю «Меридиана» у Вектор-Строй',
+    eff:`«Меридиан» — основной заказчик, а ДЗ Вектор-Строй выросла с ${rub(byId('stroy').d2)} до ${rub(byId('stroy').d3)}`,
+    why:`+${rub(byId('stroy').d3-byId('stroy').d2)} за III кв.`,need:'ДЗ и выручка по покупателям'});
+  return a;
+}
+function actionsFor(S){
+  const a=[];
+  if(has(S,'torg')){
+    const c=byId('torg'),m=c.d3*.65;
+    a.push({id:'schedule',t:'Запросить у «Меридиана» график поступлений и акт сверки',
+      eff:`На «Меридиан» приходится ${rub(m)} — 65 % ДЗ Вектор-Торг на 30.09.2026`,
+      why:`65 % от ${rub(c.d3)} = ${rub(m)}`,need:'Сроки поступлений и есть ли просрочка'});
+    a.push({id:'terms',t:'Пересмотреть отсрочку 90 дней для новых отгрузок',
+      eff:`С июля 2026 «Меридиану» отгружают с отсрочкой 90 дней вместо 30, ДЗ Вектор-Торг выросла с ${rub(c.d2)} до ${rub(c.d3)}`,
+      why:`+${rub(c.d3-c.d2)} за III кв.`,need:'Маржа по «Меридиану» и условия договора'});
+  }
+  if(sum(S,'unpaid')>0)a.push({id:'calendar',t:'Ввести платёжный календарь по налогам',
+    eff:`В III кв. в срок не уплачено ${rub(sum(S,'unpaid'))}: ${lateList(S)}`,
+    why:`${rub(sum(S,'t3'))} налогов − ${rub(sum(S,'paid'))} уплачено в срок`,need:'Остатки денег и плановые расходы'});
+  return a;
+}
+
+/* ---------- экраны ---------- */
+function drawDate(){
+  const box=$('#datebox');box.classList.toggle('hidden',state.screen!=='report');
+  let html=ALLQ.map(q=>`<button data-quarter="${q}" aria-pressed="${state.qs.includes(q)}" class="qchip ${DATAQ.includes(q)?'':'nodata'} ${state.qs.includes(q)?'on':''}" title="${DATAQ.includes(q)?'':'Данных нет'}">${q} кв.</button>`).join('');
+  if(quarters({...defaults(),qs:[...state.qs]}).length)html+=`<div class="datesave" data-msg="top">${saveMenu()}</div>`;
+  box.innerHTML=html;
+}
+const saveMenu=cls=>`<div class="menu-wrap"><button class="${cls||''}" data-menu="1" aria-haspopup="true" aria-expanded="false">Скачать ▾</button><div class="menu hidden"><button data-export="xlsx">XLSX</button><button data-export="csv">CSV</button><button data-export="pdf">PDF</button></div></div>`;
+function closeMenus(){document.querySelectorAll('.menu').forEach(m=>m.classList.add('hidden'));document.querySelectorAll('[data-menu]').forEach(b=>b.setAttribute('aria-expanded','false'))}
+
+/* ---------- выгрузка в файл ---------- */
+const plain=h=>String(h).replace(/(<br>)+/g,'. ').replace(/<[^>]*>/g,'');
+function exportRows(a,p,q){
+  const S=pick(p),qs=q?DATAQ:quarters(p);
+  const cols=[...(qs.includes('II')?['r2','d2','t2']:[]),...(qs.includes('III')?['r3','in3','d3','t3','paid','pen']:[])];
+  return [[title(q,p)],['Выборка: '+scopeName(p)],[],['Вывод',plain(a.short)],...(a.lines||[]).map(l=>[l[0],l[1],l[2]]),[],
+    ['Показатель','Значение','Пояснение'],...a.kpis.map(k=>[k.label,String(k.v),String(k.sub)]),[],
+    ['Тип','Вывод','Как получено'],...a.findings.map(x=>[TYPE[x.type],plain(x.text),x.formula]),[],
+    ['Компания',...cols.map(c=>COLS[c]+', ₽')],...S.map(c=>[c.n,...cols.map(k=>Math.round(val(c,k)*1e6))]),[],
+    ...allNotes(a).map(w=>['Обратите внимание',w])];
+}
+function toCSV(rows){
+  const cell=v=>{const t=typeof v==='number'?String(v).replace('.',','):String(v);return /[";\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
+  return '﻿'+rows.map(r=>r.map(cell).join(';')).join('\r\n');
+}
+// минимальный XLSX: zip без сжатия, без внешних библиотек
+function zip(files){
+  const enc=new TextEncoder(),crcT=[...Array(256)].map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
+  const crc=b=>{let c=0xFFFFFFFF;for(const x of b)c=crcT[(c^x)&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+  const le=(v,n)=>Array.from({length:n},(_,i)=>(v>>>(8*i))&255);
+  const parts=[],dir=[];let off=0;
+  for(const [name,text] of files){
+    const nm=enc.encode(name),data=enc.encode(text),c=crc(data);
+    const common=[...le(20,2),...le(0x800,2),...le(0,2),...le(0,2),...le(0x21,2),...le(c,4),...le(data.length,4),...le(data.length,4),...le(nm.length,2),...le(0,2)];
+    parts.push(new Uint8Array([...le(0x04034b50,4),...common]),nm,data);
+    dir.push(new Uint8Array([...le(0x02014b50,4),...le(20,2),...common,...le(0,2),...le(0,2),...le(0,2),...le(0,4),...le(off,4)]),nm);
+    off+=30+nm.length+data.length;
+  }
+  const size=dir.reduce((n,x)=>n+x.length,0);
+  const end=new Uint8Array([...le(0x06054b50,4),...le(0,4),...le(files.length,2),...le(files.length,2),...le(size,4),...le(off,4),...le(0,2)]);
+  return new Blob([...parts,...dir,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function toXLSX(rows){
+  const x=v=>esc(v),head='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const ns='http:'+'//schemas.openxmlformats.org/';
+  const sheet=rows.map(r=>'<row>'+r.map(v=>typeof v==='number'?`<c><v>${v}</v></c>`:`<c t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`).join('')+'</row>').join('');
+  return zip([
+    ['[Content_Types].xml',`${head}<Types xmlns="${ns}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`],
+    ['_rels/.rels',`${head}<Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${ns}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml',`${head}<workbook xmlns="${ns}spreadsheetml/2006/main" xmlns:r="${ns}officeDocument/2006/relationships"><sheets><sheet name="Отчёт" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels',`${head}<Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${ns}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`],
+    ['xl/worksheets/sheet1.xml',`${head}<worksheet xmlns="${ns}spreadsheetml/2006/main"><cols><col min="1" max="1" width="24" customWidth="1"/><col min="2" max="3" width="40" customWidth="1"/><col min="4" max="10" width="16" customWidth="1"/></cols><sheetData>${sheet}</sheetData></worksheet>`]
+  ]);
+}
+function download(blob,name){
+  const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=name;
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+function exportReport(kind,a,p,q,area){
+  if(kind==='pdf'){
+    area.classList.add('print-area');
+    toast('В окне печати выберите «Сохранить как PDF»');
+    // в печати расчёты нужны всегда: раскрываем карточки на время вывода
+    const shut=[...area.querySelectorAll('details.act:not([open]),details.basis:not([open])')];
+    shut.forEach(d=>d.open=true);
+    window.print();shut.forEach(d=>d.open=false);area.classList.remove('print-area');return;
+  }
+  const rows=exportRows(a,p,q),name=`vektor-${q?'vopros-'+q:'svodnyj-otchet'}-${selected(p).join('-')}-2026.${kind}`;
+  download(kind==='csv'?new Blob([toCSV(rows)],{type:'text/csv;charset=utf-8'}):toXLSX(rows),name);
+  toast('Файл '+kind.toUpperCase()+' выгружен');
+}
+function revLine(){
+  if(!state.qs.includes('III')||state.qs.includes('II'))return '';
+  const S=pick({...defaults(),qs:[...state.qs]}),d=sum(S,'r3')-sum(S,'r2');
+  return `Выручка ${d>=0?'выросла':'снизилась'} на <b>${f(Math.abs(pct(S,'r2','r3')))} %</b> ко II кв.<br>`;
+}
+function drawWarn(){
+  const blocksList=Object.entries(results),last=results[Math.max(...blocksList.map(x=>+x[0]).filter(n=>!isNaN(n)))]||results.top;
+  const sum0=results.top&&quarters({...defaults(),qs:[...state.qs]}).length?`<div class="card head side-sum"><div><h3 class="head-title">Общий вывод</h3><p class="answer">${revLine()}${results.top.short.replace(/\.\s+(?=Начислены|Общая)/g,'<br>').replace(/(?<!кв)\.$/,'')}</p></div></div>`:'';
+  $('#warnbox').innerHTML=sum0+warnBox([...new Set([...allNotes(results.top),...allNotes(last)])]);
+}
+/* на просмотре отчёта правая колонка начинается на уровне первых карточек слева */
+function alignAside(){
+  const a=$('#aside'),first=$('#screen .kpis');
+  a.style.marginTop='';
+  if(state.screen==='answer'&&first)a.style.marginTop=first.getBoundingClientRect().top-$('#chatbar').getBoundingClientRect().top+'px';
+  // «Скачать» прижата к правому краю страницы, как в квартальном отчёте
+  const acts=$('#screen .rep-acts');
+  if(state.screen==='answer'&&acts){
+    acts.style.marginRight='';
+    acts.style.marginRight=acts.getBoundingClientRect().right-$('#chatbar').getBoundingClientRect().right+'px';
+  }
+}
+function render(){
+  $('#aside').style.marginTop='';
+  drawDate();requestAnimationFrame(fitBody);
+  document.querySelectorAll('.nav > button').forEach(b=>b.classList.toggle('on',b.dataset.go===(state.screen==='answer'?'reports':state.screen)));
+  const el=$('#screen');
+  $('#aside').classList.remove('hidden');
+  if(state.screen==='report'){
+    const keep=['paneReport','paneChat'].map(id=>$('#'+id)?.scrollTop||0);
+    el.innerHTML=reportView();drawWarn();linkNumbers();linkAnswers();
+    ['paneReport','paneChat'].forEach((id,i)=>{const pane=$('#'+id);if(pane)pane.scrollTop=keep[i]});
+  }
+  else if(state.screen==='answer'){
+    el.innerHTML=answer();
+    // правая колонка как у квартального отчёта: вывод и «Обратите внимание»
+    const concl=current.short.replace(/(?<!кв| п)\.(<\/b>)?\s+(?=[А-ЯЁ])/g,'$1<br>').replace(/\.$/,'');
+    requestAnimationFrame(alignAside);
+    $('#warnbox').innerHTML=`<div class="card head side-sum"><div><h3 class="head-title">Вывод</h3><p class="answer">${concl}</p></div></div>`+warnBox(current.warn);
+  }
+  else if(state.screen==='reports'){el.innerHTML=reportsView();$('#warnbox').innerHTML=''}
+}
+/* ---------- откуда каждая цифра: подсказка с расчётом ---------- */
+const NUM=/\d{1,3}(?:\s\d{3})*\s₽|\d+(?:,\d+)?\s?%|\d+,\d+\sп\.\sп\./g;
+function sources(S){
+  const list=(set,fn)=>set.map(c=>[c.n,fn(c)]).filter(x=>x[1]).map(x=>x[0]+' — '+rub(x[1])).join('\n');
+  const add=(cat,cols,fn,what,set=S,facts)=>({cat,cols:cols.split(' '),ids:set.filter(c=>fn(c)).map(c=>c.id),facts,v:set.reduce((n,c)=>n+fn(c),0),tip:what+'\n'+list(set,fn)});
+  const prom=S.filter(c=>c.id==='prom'),agro=S.filter(c=>c.id==='agro'),one=c=>ONEOFF[c.id]||0;
+  return [
+    add('rev','r3',c=>c.r3,'Выручка за III кв., сумма по компаниям'),
+    add('rev','r2',c=>c.r2,'Выручка за II кв., сумма по компаниям'),
+    add('rev','r2 r3',c=>c.r2+c.r3,'Выручка за II кв. + III кв. по компаниям'),
+    add('in','in3',c=>c.in3,'Поступления за III кв., сумма по компаниям'),
+    add('dz','d3',c=>c.d3,'ДЗ на 30.09.2026, сумма по компаниям'),
+    add('dz','d2',c=>c.d2,'ДЗ на 30.06.2026, сумма по компаниям'),
+    add('dz','d2 d3',c=>c.d3-c.d2,'ДЗ на 30.09.2026 минус ДЗ на 30.06.2026'),
+    add('tax','t3',c=>c.t3,'Налоги к уплате за III кв., сумма по компаниям'),
+    add('tax','t2',c=>c.t2,'Налоги к уплате за II кв., сумма по компаниям'),
+    add('tax','t2 t3',c=>c.t2+c.t3,'Налоги за II кв. + III кв. по компаниям'),
+    add('tax','paid',c=>c.paid,'Уплачено в срок в III кв., сумма по компаниям'),
+    add('unpaid','t3 paid',c=>c.t3-c.paid,'Налоги за III кв. минус уплачено в срок'),
+    add('pen','pen',c=>c.pen,'Пени за III кв., сумма по компаниям'),
+    add('agro','d3',c=>c.d3,'ДЗ на 31.08.2026, из задания',agro,true),
+    add('prom','t3',one,'Разовое погашение отсрочки, из дополнительных сведений',prom,true),
+    add('prom','t3',c=>c.t3,'Налоги за III кв.',prom,true),
+    add('prom','t3',c=>c.t3-one(c),'Налоги за III кв. минус отсроченный налог',prom,true),
+    add('prom','t2 t3',c=>c.t2+c.t3,'Налоги за II кв. + III кв.',prom,true),
+    add('prom','t2 t3',c=>c.t2+c.t3-one(c),'Налоги за II кв. + III кв. минус отсроченный налог',prom,true)
+  ];
+}
+const catOf=t=>/Пром:/.test(t)?'prom':/Агро/.test(t)?'agro':/пени/i.test(t)?'pen':/не уплачено/i.test(t)?'unpaid':/ДЗ/.test(t)?'dz':/Налоги/.test(t)?'tax':'rev';
+function sourceFor(text,cat,S,all){
+  if(text.includes('%'))return {cols:['r2','r3'],ids:S.map(c=>c.id),tip:'Выручка за III кв. к выручке за II кв.\n'+rub(sum(S,'r3'))+' ÷ '+rub(sum(S,'r2'))+' − 1'};
+  const v=Number(text.replace(/\D/g,''))/1e6,same=x=>Math.round(x.v)===Math.round(v);
+  return all.find(x=>x.cat===cat&&same(x))||all.find(same);
+}
+function wrapNumbers(root,pickSource){
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];
+  for(let n=w.nextNode();n;n=w.nextNode())if(!n.parentNode.closest('.num'))nodes.push(n);
+  nodes.forEach(n=>{
+    const t=n.nodeValue,found=[...t.matchAll(NUM)];if(!found.length)return;
+    const out=document.createDocumentFragment();let at=0;
+    found.forEach(m=>{
+      const src=pickSource(m[0],n);if(!src)return;
+      const el=document.createElement('span');el.tabIndex=0;el.className='num';el.textContent=m[0];el.dataset.tip=src.tip;
+      out.append(t.slice(at,m.index),el);at=m.index+m[0].length;
+    });
+    out.append(t.slice(at));n.replaceWith(out);
+  });
+}
+// строка, в которой стоит узел: пункт списка или отрезок между <br>
+function lineOf(node){
+  let top=node;while(top.parentNode&&!top.parentNode.matches('li,.answer'))top=top.parentNode;
+  if(top.parentNode.matches('li'))return top.parentNode.textContent;
+  let a=top,text='';
+  while(a.previousSibling&&a.previousSibling.nodeName!=='BR')a=a.previousSibling;
+  for(;a&&a.nodeName!=='BR';a=a.nextSibling)text+=a.textContent;
+  return text;
+}
+function linkNumbers(){
+  const S=pick({...defaults(),qs:[...state.qs]}),all=sources(S);
+  document.querySelectorAll('#warnbox .answer,#warnbox .notes li').forEach(el=>
+    wrapNumbers(el,(m,n)=>sourceFor(m,catOf(lineOf(n)),S,all)));
+}
+// источники цифр в ответе на вопрос q с выборкой p
+function answerSource(text,before,q,p){
+  const S=pick(p),all=S.map(c=>c.id);
+  const named=(before.split(/[,;(]/).pop().match(/Вектор-[А-Яа-яё]+/g)||[]).pop(),one=S.filter(c=>c.n===named);
+  const base=c=>p.noOnce?c.t3-(ONEOFF[c.id]||0):c.t3;
+  const kinds={
+    1:[['d2 d3',c=>c.d3-c.d2,'ДЗ на 30.09.2026 минус ДЗ на 30.06.2026'],['t3 paid',c=>c.t3-c.paid,'Налоги за III кв. минус уплачено в срок'],['d3',c=>c.id==='torg'?c.d3*.65:0,'65 % ДЗ на 30.09.2026 — ООО «Меридиан», из дополнительных сведений',true]],
+    2:[['t2 t3',c=>base(c)-c.t2,'Налоги за III кв. минус налоги за II кв.'+(p.noOnce?', без разовых платежей':'')]],
+    3:[['r2',c=>c.r2,'Выручка за II кв.'],['r3',c=>c.r3,'Выручка за III кв.'],['r2 r3',c=>c.r3-c.r2,'Выручка за III кв. минус выручка за II кв.']],
+    4:[['pen',c=>c.pen,'Пени за III кв.'],['t3 paid',c=>c.t3-c.paid,'Налоги за III кв. минус уплачено в срок']],
+    5:[]
+  }[q]||[];
+  const mk=(cols,set,tip,facts)=>({cols:cols.split(' '),ids:set.map(c=>c.id),tip,facts:!!facts});
+  const set=one.length?one:S;
+  if(text.includes('п.'))return mk('r2 r3 t2 t3',set,(named||'Группа')+': доля налогов в выручке за III кв. минус доля за II кв.\n'+set.map(c=>rub(base(c))+' ÷ '+rub(c.r3)+' − '+rub(c.t2)+' ÷ '+rub(c.r2)).join('\n'));
+  if(text.includes('%'))return mk('r2 r3',S,'Выручка за III кв. к выручке за II кв.\n'+rub(sum(S,'r3'))+' ÷ '+rub(sum(S,'r2'))+' − 1');
+  const v=Number(text.replace(/\D/g,''))/1e6;
+  for(const [cols,fn,what,facts] of kinds){
+    const part=one.length?one:S.filter(c=>fn(c));
+    if(Math.round(part.reduce((n,c)=>n+fn(c),0)*10)!==Math.round(v*10))continue;
+    return mk(cols,part,what+(one.length||facts?'':', сумма по компаниям')+'\n'+part.map(c=>c.n+' — '+rub(fn(c))).join('\n'),facts);
+  }
+}
+function linkAnswers(){
+  document.querySelectorAll('#paneChat [data-msg]').forEach(box=>{
+    const m=state.chat[box.dataset.msg],el=box.querySelector('.card.head .answer');if(!m||!el)return;
+    wrapNumbers(el,(t,node)=>{
+      const line=lineOf(node),at=line.indexOf(node.nodeValue)+node.nodeValue.indexOf(t);
+      return answerSource(t,line.slice(0,at),m.q,m.p);
+    });
+  });
+}
+function showTip(el){
+  let tip=$('#numtip');
+  if(!tip){tip=document.createElement('div');tip.id='numtip';document.body.append(tip)}
+  tip.textContent=el.dataset.tip;tip.style.display='block';
+  const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+  tip.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';
+  tip.style.top=(r.bottom+4+h>innerHeight?r.top-h-4:r.bottom+4)+'px';
+}
+const hideTip=()=>{const tip=$('#numtip');if(tip)tip.style.display='none'};
+['mouseover','focusin'].forEach(t=>document.addEventListener(t,e=>{const el=e.target.closest?.('.num');el?showTip(el):hideTip()}));
+addEventListener('scroll',hideTip,true);
+
+const TYPE={fact:'Факт',calc:'Расчёт',hyp:'Гипотеза',none:'Нет данных'};
+let current=null;
+function chartCard(a){
+  const legend=(a.chart.match(/^<div class="legend">.*?<\/div>/)||[''])[0];
+  return `<div class="card"><div class="chart-head"><h3>${a.chartTitle}</h3>${legend}</div>${a.chart.slice(legend.length)}</div>`;
+}
+function blocks(a,actions,cols,noFindings){
+  return `${a.kpis.length?`<div class="kpis" ${cols?`style="grid-template-columns:repeat(${cols},1fr)"`:''}>${a.kpis.map((k,i)=>`<button class="kpi ${k.bad?'bad':''}" data-kpi="${i}"><span class="mut">${k.label}</span><span class="v">${k.v}</span><span class="small mut">${k.sub}</span></button>`).join('')}</div>`:''}
+  ${a.chart?chartCard(a):''}
+  ${noFindings?'':`<div class="card"><h3>Выводы и основания</h3>${a.findings.map((x,i)=>`<div class="finding"><span class="tag t-${x.type}">${TYPE[x.type]}</span><span>${x.text}</span><button class="link" data-ev="${i}">На чём основано</button></div>`).join('')}</div>`}
+  ${a.actions.length?`<div class="card"><h3>Варианты действий — решение за вами</h3><div class="act-head">Действие</div>${a.actions.map(x=>{const on=actions.includes(x.id);return `<details class="act"><summary><span><h4>${x.t}</h4><p class="eff">${x.eff}</p></span><i aria-hidden="true"></i></summary><dl><dt>Расчёт</dt><dd>${x.why}</dd><dt>Нет в данных</dt><dd>${x.need}</dd></dl></details>`}).join('')}</div>`:''}`;
+}
+function emptyReport(p){
+  const qs=selected(p);
+  // I квартал — прошедший период без данных: «ничего не найдено», а не «ещё не сформирован»
+  if(qs.join()==='I')return `<div class="empty"><div class="ico"><svg width="112" height="96" viewBox="0 0 112 96" fill="none" stroke="#aab1bd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 84h88"/><path d="M22 84V58h12v26M46 84V40h12v44M70 84V66h12v18" stroke-dasharray="3 6"/><circle cx="68" cy="34" r="22" fill="#f4f5f7"/><path d="M84 50l16 16"/><path d="M60 26l16 16M76 26L60 42"/></svg></div><b>За этот период данных нет</b>По I кварталу 2026 года сведений в системе нет.<br>Выберите II или III квартал — по ним отчёт уже готов.</div>`;
+  return `<div class="empty"><div class="ico"><svg width="64" height="76" viewBox="0 0 64 76" fill="none" stroke="#aab1bd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h34l19 19v47a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z"/><path d="M42 3v19h19"/><path d="M18 40h28M18 50h28M18 60h16" stroke-dasharray="3 6"/></svg></div><b>Отчёт ещё не сформирован</b>Он будет сформирован, когда появятся данные за ${qs.join(' и ')} ${qs.length>1?'кварталы':'квартал'}.</div>`;
+}
+const allNotes=a=>a?[...new Set([...a.warn,...a.findings.flatMap(x=>x.notes).filter(n=>!/^Источник|ентябр|Вектор-Агро/.test(n))])]:[];
+const warnBox=w=>w.length?`<div class="flag notes"><b>Обратите внимание</b><ul>${w.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:'';
+function card(a,p,q,actions,i){
+  if(!q&&!quarters(p).length)return emptyReport(p);
+  // сводный отчёт: только название (цифры — в карточках); ответ на вопрос: только вывод (вопрос уже виден в реплике)
+  const main=`<h3 class="head-title">${q?'Вывод':'Общий вывод'}</h3><p class="answer">${a.short.replace(/(?<!кв| п)\.(<\/b>)?\s+(?=[А-ЯЁ])/g,'$1<br>').replace(/\.$/,'')}</p>`;
+  const scope=p.scope==='all'?'':`<div class="small mut">Выборка: ${scopeName(p)}</div>`;
+  return `<div class="col" data-msg="${i}">${i==='top'?'':`<div class="card head"><div>${main}${scope}</div></div>`}${blocks(i==='top'?{...a,warn:[]}:{...a,warn:[],kpis:[],chart:''},actions,q?0:3,true)}${i==='top'?'':answerFoot(a,p,q,i)}</div>`;
+}
+let results={};
+/* графики ответа — те же, что попадают в сохранённый отчёт */
+function reportCharts(a,p,q){
+  const S=pick(p),own=a.chart?chartCard(a):'';
+  return own+(q>1&&S.length?chartCard({chartTitle:'Показатели по компаниям',chart:companyChart(S)}):'');
+}
+/* под ответом в диалоге: плитки показателей (с той же расшифровкой по клику) и графики из отчёта */
+const answerVisuals=(a,p,q)=>blocks({...a,warn:[],findings:[],actions:[],chart:''},[],2,true).trim()+reportCharts(a,p,q);
+function answerFoot(a,p,q,i){
+  const vis=answerVisuals(a,p,q),on=!!state.chat[i]?.charts;
+  return `<div class="save-answer">${vis?`<button data-act="charts" aria-expanded="${on}">${on?'Скрыть графики':'Посмотреть графики'}</button>`:''}<button data-act="save">Сохранить как отчёт</button></div>${on?`<div class="answer-charts">${vis}</div>`:''}`;
+}
+function reportView(){
+  results={};
+  const msg=(m,i,p,q,actions)=>card(results[i]=BUILD[q](p),p,q,actions,i);
+  const top={...defaults(),qs:[...state.qs]};
+  const report=msg(null,'top',top,0,[]);
+  if(!state.chat.length)return `<div class="thread">${report}</div>`;
+  return `<div class="split" style="--left:${state.split||50}%"><div class="thread pane" id="paneReport">${report}</div>
+  <div class="splitter" role="separator" aria-orientation="vertical" aria-label="Ширина колонок" tabindex="0" title="Потяните, чтобы изменить ширину. Двойной клик — поровну"><span><svg viewBox="0 0 10 16" width="7" height="11" fill="currentColor" aria-hidden="true"><circle cx="2" cy="3" r="1.5"/><circle cx="8" cy="3" r="1.5"/><circle cx="2" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="2" cy="13" r="1.5"/><circle cx="8" cy="13" r="1.5"/></svg></span></div>
+  <div class="thread pane" id="paneChat"><div class="pane-head"><button data-act="clear" class="pane-close" aria-label="Закрыть" title="Закрыть"><svg viewBox="0 0 16 16" width="14" height="14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
+  ${state.chat.map((m,i)=>m.u?`<div class="bubble">${esc(m.u)}</div>`:m.s?`<div class="reply">${m.s}</div>`:msg(m,i,m.p,m.q,m.actions)).join('')}${refineChips()}</div></div>`;
+}
+/* уточнения в диалоге: готовые фразы под последним ответом, показываются только те, что что-то меняют */
+function refineChips(){
+  const last=[...state.chat].reverse().find(m=>m.q!=null);
+  if(!last)return '';
+  const q=last.q,p=last.p,list=[];
+  if(p.scope==='all')list.push(...({4:['Только торговые компании','Только Вектор-Строй'],5:['Только торговые компании']}[q]||['Только торговые компании','Без Вектор-Агро']));
+  else list.push('Вся группа');
+  if(q===2)list.push(p.metric==='abs'?'Покажи долю от выручки':'Покажи в рублях',p.noOnce?'С разовыми платежами':'Без разовых платежей');
+  if(q!==2)list.push('Сравни с прошлым годом');
+  return `<div class="chips refine">${list.map(c=>`<button class="chip" data-chip="${c}">${c}</button>`).join('')}</div>`;
+}
+/* сохранённый отчёт: всё, чем подтверждается ответ, раскрыто на одной странице */
+function fullReport(a,p,q){
+  // строка таблицы — только тип и вывод; расчёт, источник и цифры — по клику
+  const basis=a.findings.map(x=>`<details class="basis"><summary><span><span class="tag t-${x.type}">${TYPE[x.type]}</span></span><span>${x.text}</span><i aria-hidden="true"></i></summary>
+    <div class="basis-more">${x.formula&&x.formula!=='—'?`<p class="small mut">Расчёт: ${x.formula}</p>`:''}${x.notes.map(n=>`<p class="small mut">${n}</p>`).join('')}${x.rows.length?table(x.cols,x.rows):''}</div></details>`).join('');
+  return `${blocks({...a,warn:[],findings:[],actions:[],chart:''},[],a.kpis.length===4?2:3,true)}${reportCharts(a,p,q)}
+  <div class="card"><h3>Основания выводов</h3><div class="basis-head"><span>Тип</span><span>Вывод</span></div>${basis}</div>
+  ${blocks({...a,warn:[],kpis:[],chart:''},state.actions,undefined,true)}`;
+}
+function answer(){
+  const p=state.p,a=current=BUILD[state.q](p),r=state.report;
+  return `<div class="thread"><div class="col">
+  ${crumbs(r?r.name:'Отчёт')}
+  <div class="rep-top"><div><h3>${r?esc(r.name):state.q?title(state.q,p):''}</h3><div class="small mut">${state.q&&r?title(state.q,p):''}${p.scope==='all'?'':' · выборка: '+scopeName(p)}</div></div>
+    <div class="rep-acts">${saveMenu()}${r?'<button data-act="delask">Удалить</button>':''}</div></div>
+  ${fullReport(a,p,state.q)}
+  ${state.log.map(m=>`<div class="${m.w==='u'?'bubble':'reply'}">${esc(m.t)}</div>`).join('')}
+  </div></div>`;
+}
+function table(cols,rows,hl){
+  const set=rows.map(byId);
+  // под карточками сетка колонок постоянная: недостающая колонка остаётся пустой
+  const pad=hl?Math.max(0,(state.qs.length>1?3:2)-cols.length):0,td='<td></td>'.repeat(pad);
+  return `<table${hl?' class="fixcols"':''}><tr><th>Компания</th>${cols.map(c=>`<th>${COLS[c]}</th>`).join('')}${'<th></th>'.repeat(pad)}</tr>`+
+  set.map(c=>`<tr><td>${c.n}</td>${cols.map(k=>`<td class="${hl?'hl':''}">${rub(val(c,k))}</td>`).join('')}${td}</tr>`).join('')+
+  (set.length>1?`<tr><td><b>Итого</b></td>${cols.map(k=>`<td><b>${rub(sum(set,k))}</b></td>`).join('')}${td}</tr>`:'')+'</table>';
+}
+function evidenceHTML(x,withTitle){
+  const w=warnings(x.rows.map(byId));
+  const notes=[];
+  return `${table(x.cols,x.rows,true)}
+  <p class="small mut">Источник: показатели компаний за II–III кв. 2026 и дополнительные сведения.</p>
+  ${notes.length?`<div class="flag"><ul>${notes.map(n=>`<li>${n}</li>`).join('')}</ul></div>`:''}`;
+}
+// в таблице под карточкой только выбранные кварталы
+function onlyPicked(x){
+  const both=state.qs.includes('II')&&state.qs.includes('III');
+  if(both)return x;
+  const drop=state.qs.includes('II')?Q3COLS:['r2','d2','t2'];
+  const cols=x.cols.filter(k=>!drop.includes(k));
+  return cols.length?{...x,cols}:x;
+}
+// раскрытие под строкой вывода или под рядом показателей
+function openEvidence(x,btn){
+  const isKpi=btn.dataset.kpi!=null,anchor=btn.closest(isKpi?'.kpis':'.finding');
+  // под любой карточкой только выбранный квартал; вопросы 2 и 3 сами сравнивают II и III
+  const msg=btn.closest('[data-msg]'),q=msg?state.chat[msg.dataset.msg]?.q:state.screen==='answer'?state.q:0;
+  if(isKpi&&q!==2&&q!==3)x=onlyPicked(x);
+  const card=isKpi&&anchor.nextElementSibling;
+  if(card&&(card.orig!=null||card.querySelector('.cc,.bars'))){
+    const same=btn.getAttribute('aria-expanded')==='true';
+    anchor.querySelectorAll('[data-kpi]').forEach(b=>{b.setAttribute('aria-expanded','false');b.classList.remove('open')});
+    if(card.orig==null)card.orig=card.innerHTML;
+    card.innerHTML=same?card.orig:x.type==='none'?'<p class="mut">За II квартал данных по этому показателю нет</p>':evidenceHTML(x);
+    if(!same){btn.setAttribute('aria-expanded','true');btn.classList.add('open')}
+    return;
+  }
+  const next=anchor.nextElementSibling,opened=next&&next.classList.contains('evbox'),same=btn.getAttribute('aria-expanded')==='true';
+  if(opened){
+    next.remove();
+    anchor.querySelectorAll('[aria-expanded="true"]').forEach(b=>{b.setAttribute('aria-expanded','false');b.classList.remove('open');if(!isKpi)b.textContent='На чём основано'});
+  }
+  if(same)return;
+  const box=document.createElement('div');box.className='evbox';box.innerHTML=evidenceHTML(x,isKpi);
+  anchor.after(box);btn.setAttribute('aria-expanded','true');
+  if(isKpi)btn.classList.add('open');else btn.textContent='Свернуть';
+}
+// перерисовка с сохранением раскрытых строк
+function renderKeep(){
+  const list=()=>[...document.querySelectorAll('#screen [data-ev],#screen [data-kpi]')];
+  const open=list().map((b,i)=>b.getAttribute('aria-expanded')==='true'?i:-1).filter(i=>i>=0);
+  render();const now=list();open.forEach(i=>now[i]?.click());
+}
+/* хлебные крошки второго уровня: стрелка назад и путь */
+const crumbs=name=>`<nav class="crumbs" aria-label="Путь"><button data-go="reports" class="back" aria-label="Назад" title="Назад"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8H2M7 3L2 8l5 5"/></svg></button><button data-go="reports" class="crumb">Все отчёты</button><span>/</span><b>${esc(name)}</b></nav>`;
+const TRASH='<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.5 6.5v4.5M9.5 6.5v4.5"/></svg>';
+/* «скачать» в строке: то же меню, что у кнопки «Скачать» */
+const rowSave=i=>`<div class="menu-wrap" data-saved="${i}"><button class="dl" data-menu="1" aria-haspopup="true" aria-expanded="false" aria-label="Скачать" title="Скачать"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v8M4.5 7L8 10.5 11.5 7M3 13.5h10"/></svg><svg viewBox="0 0 10 10" width="8" height="8" fill="currentColor" aria-hidden="true"><path d="M1 3l4 4 4-4z"/></svg></button><div class="menu hidden"><button data-export="xlsx">XLSX</button><button data-export="csv">CSV</button><button data-export="pdf">PDF</button></div></div>`;
+function exportSaved(kind,i){
+  const r=reports[i],a=BUILD[r.q](r.p);
+  if(kind!=='pdf')return exportReport(kind,a,r.p,r.q);
+  // для печати собираем полный отчёт, не открывая его на экране
+  const box=document.createElement('div');box.className='col';
+  box.innerHTML=`<h3>${esc(r.name)}</h3><p class="answer">${a.short}</p>${fullReport(a,r.p,r.q)}`;
+  $('#screen').appendChild(box);exportReport(kind,a,r.p,r.q,box);box.remove();
+}
+function reportsView(){
+  const typ=state.typical!=null?TYPICAL[state.typical]:null;
+  if(typ)return `<div class="col datav">${crumbs(typ.n)}<div class="card"><h3>${typ.n}</h3>${table(typ.c,D.map(c=>c.id)).replace('<table','<table class="qtable"')}</div></div>`;
+  const row=(open,name,type,cls,date,acts)=>`<tr data-row="${open}" tabindex="0"><td>${name}</td><td>${date}</td><td><span class="kind ${cls}">${type}</span></td><td>${acts}</td></tr>`;
+  return `<div class="col datav"><div class="card"><h3>Все отчёты</h3><table class="qtable rlist"><tr><th>Название</th><th>Сохранён</th><th>Тип</th><th></th></tr>
+  ${TYPICAL.map((t,i)=>row('typ:'+i,t.n,'Типовой','std','—','')).join('')}
+  ${reports.map((r,i)=>row('open:'+i,esc(r.name),'Пользовательский','own',r.date+(r.shared?' · передан: '+esc(r.shared):''),`<div class="row-acts">${rowSave(i)}<button class="trash" data-del="${i}" aria-label="Удалить" title="Удалить">${TRASH}</button></div>`)).join('')}
+  </table></div></div>`;
+}
+/* строка таблицы отчётов открывает отчёт; корзина — отдельное действие */
+function openRow(tr){
+  const [kind,i]=tr.dataset.row.split(':');
+  if(kind==='typ'){state.typical=+i;render()}
+  else{const r=reports[+i];Object.assign(state,{screen:'answer',q:r.q,p:{...r.p},actions:[...r.actions],log:[],report:r});render()}
+  scrollTo(0,0);
+}
+document.addEventListener('click',e=>{const tr=e.target.closest('tr[data-row]');if(tr&&!e.target.closest('button,.menu-wrap'))openRow(tr)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-row]'))openRow(e.target)});
+// одинаковые колонки в обоих кварталах; null — таких данных нет
+/* ---------- действия ---------- */
+function overlay(html){const o=$('#overlay');o.innerHTML=html;o.classList.add('on')}
+function closeOverlay(){$('#overlay').classList.remove('on')}
+let tt;function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',2600)}
+let doomed=null;
+function persist(){try{localStorage.setItem('vector-reports-2',JSON.stringify(reports))}catch(e){toast('Отчёт сохранён только до закрытия вкладки')}}
+let timer;
+function ask(q){
+  clearTimeout(timer);
+  $('#datebox').classList.add('hidden');
+  Object.assign(state,{screen:'answer',q:+q,p:defaults(),log:[],actions:[],report:null});
+  document.querySelectorAll('.nav > button').forEach(b=>b.classList.remove('on'));
+  $('#aside').classList.add('hidden');
+  $('#screen').innerHTML='<div class="spin">Подбираю показатели и проверяю данные…</div>';
+  timer=setTimeout(render,450);
+}
+function detect(t){
+  if(/пен[ией]|пеня/.test(t))return 4;
+  if(/контрагент|завис|меридиан/.test(t))return 5;
+  if(/нагрузк/.test(t))return 2;
+  if(/выручк/.test(t)&&/сравн|квартал|ii/.test(t)&&!/почему|налог/.test(t))return 3;
+  if(/не хватил|налог|средств|денег/.test(t))return 1;
+  return null;
+}
+function parse(text,q0,p){
+  const t=text.toLowerCase();let reply=null;
+  const co=[['пром','prom'],['логист','log'],['сервис','serv'],['строй','stroy'],['агро','agro']].find(x=>t.includes(x[0]));
+  if(/прошл\S* год|2025/.test(t)&&!/без/.test(t))reply='Данных за III квартал 2025 года в системе нет — сравнить не с чем. Ответ не изменён.';
+  else if(/без (вектор.)?агро|сопостав/.test(t)){p.scope='noagro';reply='Исключил Вектор-Агро.'}
+  else if(/без разов|без отсроч/.test(t)){p.noOnce=true;reply=q0===2?'Разовые платежи исключены из сравнения.':'В этом ответе разовый платёж уже отмечен отдельно.'}
+  else if(/с разов/.test(t)){p.noOnce=false;reply='Учёл разовые платежи в сравнении.'}
+  else if(q0===2&&/дол[юяе]|процент|от выручки/.test(t)){p.metric='share';reply='Считаю нагрузку как долю налогов в выручке.'}
+  else if(q0===2&&/рубл|сумм/.test(t)){p.metric='abs';reply='Считаю нагрузку в рублях.'}
+  else if(/торгов|торг\b|торг$/.test(t)){p.scope='trade';reply='Оставил торговые компании: в группе это Вектор-Торг.'}
+  else if(/вся группа|все компании|всю группу|сброс/.test(t)){p.scope='all';reply='Вернул все шесть компаний.'}
+  else if(co){p.scope=co[1];reply='Оставил только '+byId(co[1]).n+'.'}
+  else{const q=detect(t);if(q)return{q};reply='Не понял запрос. Могу ответить на один из пяти вопросов:<span class="ask5">'+[1,2,3,4,5].map(k=>`<button class="link" data-send="${k}">${Q[k]}</button>`).join('')+'</span>Или уточнить ответ: «только торговые», «без Вектор-Агро»';}
+  return {reply};
+}
+function refine(text){
+  const r=parse(text,state.q,state.p);
+  if(r.q)return ask(r.q);
+  state.log.push({w:'u',t:text},{w:'s',t:r.reply});
+  render();
+}
+function chatSend(text){
+  state.screen='report';
+  const last=[...state.chat].reverse().find(m=>m.q!=null);
+  const q0=last?last.q:0,p={...(last?last.p:{...defaults(),qs:[...state.qs]})},before=JSON.stringify(p);
+  const exact=Object.keys(Q).find(k=>Q[k]===text);
+  const r=exact?{q:+exact}:parse(text,q0,p);
+  const out=[{u:text}];
+  if(r.q){
+    if(!state.qs.includes('III'))out.push({s:'Этот вопрос строится по III кварталу в сравнении со II — отвечаю по ним.'});
+    out.push({q:r.q,p:{...defaults(),qs:['III']},actions:[]});
+  }else{
+    out.push({s:r.reply});
+    if(JSON.stringify(p)!==before)out.push({q:q0,p,actions:[]});
+  }
+  state.chat.push(...out);
+  const at=state.chat.length-out.length;
+  render();
+  // прокручивается только столбец ответов: отчёт остаётся на месте
+  const pane=$('#paneChat'),all=pane.querySelectorAll('.bubble');
+  fitBody();scrollTo(0,0);
+  pane.scrollTop=all[all.length-1].offsetTop-48; // сверху остаётся место под крестик
+}
+document.addEventListener('submit',e=>{
+  e.preventDefault();
+  const form=e.target.dataset.form,t=(new FormData(e.target).get('t')||'').trim();
+  if(!t)return;
+  if(form==='dialog')return refine(t);
+  if(form==='chat'){e.target.reset();return state.screen==='answer'?refine(t):chatSend(t)}
+  if(form==='save'){
+    const rec={name:t,q:state.q,p:{...state.p},actions:[...state.actions],date:new Date().toLocaleDateString('ru-RU'),shared:state.report?.shared};
+    const i=state.report?reports.findIndex(r=>r.name===state.report.name):-1;
+    if(i>=0)reports[i]=rec;else reports.unshift(rec);
+    persist();closeOverlay();if(state.screen!=='report'){state.screen='reports';state.typical=null}render();toast('Отчёт сохранён рядом с типовыми');return;
+  }
+  if(form==='share'){state.report.shared=t;persist();closeOverlay();toast('Отчёт передан: '+t+' (имитация)');return}
+});
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.menu-wrap'))closeMenus();
+  if(e.target.id==='overlay')return closeOverlay();
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset;
+  if(d.menu){const m=b.nextElementSibling,open=m.classList.contains('hidden');closeMenus();m.classList.toggle('hidden',!open);b.setAttribute('aria-expanded',String(open));return}
+  closeMenus();
+  if(d.export){
+    const saved=b.closest('[data-saved]');
+    if(saved)return exportSaved(d.export,+saved.dataset.saved);
+    const bx=b.closest('[data-msg]');
+    if(bx){const m=state.chat[bx.dataset.msg];return exportReport(d.export,results[bx.dataset.msg],m?m.p:{...defaults(),qs:[...state.qs]},m?m.q:0,bx)}
+    return exportReport(d.export,current,state.p,state.q,$('#screen .col'));
+  }
+  const box=b.closest('[data-msg]'),msg=box&&state.chat[box.dataset.msg];
+  if(box){
+    const a=results[box.dataset.msg];
+    if(d.ev!=null)return openEvidence(a.findings[d.ev],b);
+    if(d.kpi!=null)return openEvidence(a.kpis[d.kpi].ev,b);
+    if(d.pick&&msg){const i=msg.actions.indexOf(d.pick);i<0?msg.actions.push(d.pick):msg.actions.splice(i,1);return renderKeep()}
+    if(d.act==='charts'&&msg){
+      const row=b.closest('.save-answer');msg.charts=!msg.charts;
+      if(msg.charts)row.insertAdjacentHTML('afterend',`<div class="answer-charts">${answerVisuals(results[box.dataset.msg],msg.p,msg.q)}</div>`);
+      else row.nextElementSibling?.remove();
+      b.textContent=msg.charts?'Скрыть графики':'Посмотреть графики';b.setAttribute('aria-expanded',msg.charts);return;
+    }
+    // сохраняется последний ответ диалога, а если диалога нет — сводный отчёт
+    if(d.act==='save'){
+      const m=msg||(box.dataset.msg==='top'?[...state.chat].reverse().find(x=>x.q!=null):null);
+      Object.assign(state,{q:m?m.q:0,p:m?{...m.p}:{...defaults(),qs:[...state.qs]},actions:m?[...m.actions]:[],report:null});
+    }
+  }
+  if(d.quarter){
+    const q=d.quarter;
+    // кварталы без данных выбираются только поодиночке; II и III можно вместе
+    if(!DATAQ.includes(q))state.qs=[q];
+    else{
+      const cur=quarters(state),on=cur.includes(q);
+      if(on&&cur.length===1)return toast('Должен быть выбран хотя бы один квартал');
+      state.qs=ALLQ.filter(x=>x===q?!on:cur.includes(x));
+    }
+    return render();
+  }
+  if(d.act==='clear'){state.chat=[];return render()}
+  if(d.send)return chatSend(Q[d.send]);
+  if(d.chip)return chatSend(d.chip);
+  if(d.tab){document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));['proto','spec'].forEach(n=>$('#t-'+n).classList.toggle('hidden',n!==d.tab));return}
+  if(d.go){clearTimeout(timer);closeOverlay();state.screen=d.go;state.typical=null;return render()}
+  if(d.q)return ask(d.q);
+  if(d.say)return refine(d.say);
+  if(d.ev!=null)return openEvidence(current.findings[d.ev],b);
+  if(d.kpi!=null)return openEvidence(current.kpis[d.kpi].ev,b);
+  if(d.pick){const i=state.actions.indexOf(d.pick);i<0?state.actions.push(d.pick):state.actions.splice(i,1);return renderKeep()}
+  if(d.typ!=null){state.typical=+d.typ;return render()}
+  if(d.open!=null){const r=reports[d.open];Object.assign(state,{screen:'answer',q:r.q,p:{...r.p},actions:[...r.actions],log:[],report:r});return render()}
+  if(d.act==='close')return closeOverlay();
+  if(d.md){
+    const text=$('#devmd').textContent;
+    if(d.md==='save'){download(new Blob([text],{type:'text/markdown;charset=utf-8'}),'vektor-razrabotka.md');return toast('Файл vektor-razrabotka.md выгружен')}
+    return overlay(`<div class="modal md-view" role="dialog" aria-modal="true"><div class="md-head"><h3>vektor-razrabotka.md</h3><button data-md="save">Скачать</button><button data-act="close">Закрыть</button></div><pre>${esc(text)}</pre></div>`);
+  }
+  // одно окно подтверждения: из списка (d.del) и со страницы отчёта
+  if(d.del!=null||d.act==='delask'){
+    doomed=reports[d.del!=null?+d.del:reports.indexOf(state.report)];
+    if(!doomed)return;
+    return overlay(`<div class="modal confirm" role="alertdialog" aria-modal="true"><h3>Удалить отчёт?</h3><p class="mut">«${esc(doomed.name)}» будет удалён навсегда. Восстановить его нельзя.</p><div class="confirm-acts"><button data-act="close">Отмена</button><button class="danger" data-act="delyes">Удалить</button></div></div>`);
+  }
+  if(d.act==='delyes'){
+    const i=reports.indexOf(doomed);if(i>=0){reports.splice(i,1);persist()}
+    closeOverlay();Object.assign(state,{screen:'reports',report:null,typical:null});render();return toast('Отчёт удалён');
+  }
+  if(d.act==='refresh')return toast('Пересчитано: новых данных нет, выводы не изменились');
+  if(d.act==='save')overlay(`<div class="modal"><h3>Сохранить отчёт</h3><p class="mut">Отчёт появится в разделе «Все отчёты» рядом с типовыми. При обновлении данных он пересчитается.</p><form data-form="save" class="col"><input name="t" value="${esc(state.report?state.report.name:SHORT[state.q])}"><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" data-act="close">Отмена</button><button class="primary">Сохранить</button></div></form></div>`);
+  if(d.act==='share')overlay(`<div class="modal"><h3>Передать коллеге</h3><p class="mut">Получатель увидит те же выводы и основания.</p><form data-form="share" class="col"><select name="t"><option>Главный бухгалтер</option><option>Казначей группы</option><option>Директор Вектор-Торг</option></select><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" data-act="close">Отмена</button><button class="primary">Передать</button></div></form></div>`);
+});
+$('#suggest').innerHTML=[1,2,3,4,5].map(k=>`<button data-send="${k}">${Q[k]}</button>`).join('');
+$('#suggest').addEventListener('click',()=>{$('#recent').open=false});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeOverlay();closeMenus()}});
+render();
+
+/* ---------- типографика: предлоги и союзы не остаются в конце строки ---------- */
+const HANG=/(?<=(?:^|[\s(«„"])(?:в|во|на|с|со|к|ко|у|о|об|обо|от|до|из|за|по|под|над|при|для|без|про|и|а|но|да|или|не|ни|что|как|чем|через|между|перед)) /gi;
+const typo=t=>t.replace(HANG,' ').replace(/ (?=—)/g,' ').replace(/(?<=[IV]) (?=кв)/g,' ');
+function typoNode(root){
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  for(let n=root.nodeType===3?root:w.nextNode();n;n=w.nextNode()){
+    if(n.parentNode&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName))continue;
+    const v=typo(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;
+  }
+}
+typoNode(document.body);
+new MutationObserver(list=>list.forEach(m=>{if(m.type==='characterData')typoNode(m.target);else m.addedNodes.forEach(typoNode)}))
+  .observe(document.body,{childList:true,subtree:true,characterData:true});
+
+/* ---------- без точки в конце абзаца, пункта и подписи ---------- */
+const BLOCKS='p,li,dd,h2,h3,.small,.mut,.finding>span,.empty,.msg,.months';
+function noDots(){
+  document.querySelectorAll(BLOCKS).forEach(el=>{
+    const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let last=null;
+    for(let n=w.nextNode();n;n=w.nextNode())if(n.nodeValue.trim())last=n;
+    if(!last)return;
+    const v=last.nodeValue.replace(/(?<![\s .](?:кв|п|г|мес|др))\.(\s*)$/,'$1');
+    if(v!==last.nodeValue)last.nodeValue=v;
+  });
+}
+noDots();
+new MutationObserver(noDots).observe(document.body,{childList:true,subtree:true});
+
+/* ---------- авторасширение поля вопроса, Enter отправляет ---------- */
+const grow=t=>{t.style.height='auto';t.style.height=(t.scrollHeight+t.offsetHeight-t.clientHeight)+'px'};
+document.addEventListener('input',e=>{if(e.target.matches('.ask textarea'))grow(e.target)});
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('.ask textarea')&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();e.target.form.requestSubmit()}
+});
+document.addEventListener('submit',e=>{
+  if(e.target.matches('.ask'))setTimeout(()=>{const t=e.target.querySelector('textarea');if(t)grow(t)});
+});
+
+/* высота шапки над колонками: от неё считается высота трёх колонок */
+function fitBody(){
+  const b=$('.body');if(b)document.documentElement.style.setProperty('--body-top',Math.ceil(b.getBoundingClientRect().top+scrollY)+'px');
+}
+addEventListener('resize',fitBody);
+
+/* открытая карточка варианта закрывается и по клику на детали, если при этом не выделяли текст */
+document.addEventListener('click',e=>{
+  const dl=e.target.closest('.act>dl');
+  if(dl&&!String(getSelection()))dl.parentElement.open=false;
+});
+
+/* ползунок скролла виден только у той области, которую сейчас прокручивают */
+const scrollTimers=new WeakMap();
+document.addEventListener('scroll',e=>{
+  const el=e.target===document?document.documentElement:e.target;
+  el.classList.add('scrolling');
+  clearTimeout(scrollTimers.get(el));
+  scrollTimers.set(el,setTimeout(()=>el.classList.remove('scrolling'),800));
+},{capture:true,passive:true});
+
+/* ---------- ширина колонок отчёта и чата ---------- */
+function setSplit(px,split){
+  const w=split.getBoundingClientRect().width,min=360;
+  const left=Math.max(min,Math.min(px,w-16-min));
+  state.split=Math.round(left/w*1000)/10;split.style.setProperty('--left',state.split+'%');
+  placeGrip(split.querySelector('.splitter'));
+}
+// ручка стоит по середине экрана, на линии разделителя
+function placeGrip(bar){if(bar)bar.firstElementChild.style.left=bar.getBoundingClientRect().left+1+'px'}
+['mouseover','focusin','pointerdown'].forEach(t=>document.addEventListener(t,e=>placeGrip(e.target.closest?.('.splitter'))));
+addEventListener('resize',()=>placeGrip($('.splitter')));
+addEventListener('scroll',()=>placeGrip($('.splitter')),true);
+document.addEventListener('pointerdown',e=>{
+  const bar=e.target.closest('.splitter');if(!bar||e.button)return;
+  e.preventDefault();
+  const split=bar.parentNode,x0=e.clientX-bar.previousElementSibling.getBoundingClientRect().width;
+  const move=ev=>setSplit(ev.clientX-x0,split);
+  const up=()=>{bar.classList.remove('drag');document.body.style.cursor='';removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)};
+  bar.classList.add('drag');document.body.style.cursor='col-resize';
+  addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up);
+});
+document.addEventListener('dblclick',e=>{
+  const bar=e.target.closest('.splitter');if(!bar)return;
+  state.split=50;bar.parentNode.style.setProperty('--left','50%');placeGrip(bar);
+});
+document.addEventListener('keydown',e=>{
+  if(!e.target.matches('.splitter')||!/^Arrow(Left|Right)$/.test(e.key))return;
+  e.preventDefault();
+  setSplit(e.target.previousElementSibling.getBoundingClientRect().width+(e.key==='ArrowLeft'?-32:32),e.target.parentNode);
+});
+
+/* ---------- при обновлении страницы всё остаётся как было ---------- */
+const VIEW='vector-view-2';
+const openable=()=>[...document.querySelectorAll('#screen [data-ev],#screen [data-kpi]')];
+addEventListener('pagehide',()=>{
+  try{sessionStorage.setItem(VIEW,JSON.stringify({state,
+    tab:document.querySelector('[data-tab].on')?.dataset.tab,
+    open:openable().map((b,i)=>b.getAttribute('aria-expanded')==='true'?i:-1).filter(i=>i>=0),
+    y:scrollY}))}catch(e){}
+});
+try{
+  const v=JSON.parse(sessionStorage.getItem(VIEW)||'null');
+  if(v){
+    Object.assign(state,v.state,{months:false});if(state.screen==='data')state.screen='report';render();
+    v.open.forEach(i=>openable()[i]?.click());
+    if(v.tab)document.querySelector(`[data-tab="${v.tab}"]`)?.click();
+    scrollTo(0,v.y||0);
+  }
+}catch(e){try{sessionStorage.removeItem(VIEW)}catch(_){}}
+
+/* ---------- голосовой ввод: распознавание самого браузера, текст попадает в строку вопроса ---------- */
+let rec=null;
+document.addEventListener('click',e=>{
+  const mic=e.target.closest('button[aria-label="Голосовой ввод"]');if(!mic)return;
+  if(rec)return rec.stop();
+  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Speech)return toast('Этот браузер не распознаёт речь — напишите вопрос текстом');
+  const field=mic.closest('form').querySelector('textarea');
+  rec=new Speech();rec.lang='ru-RU';rec.interimResults=true;
+  rec.onresult=ev=>{field.value=[...ev.results].map(r=>r[0].transcript).join('');field.dispatchEvent(new Event('input',{bubbles:true}))};
+  rec.onerror=ev=>{if(ev.error!=='aborted')toast(ev.error==='not-allowed'?'Нет доступа к микрофону — разрешите его в браузере':'Не удалось распознать речь — напишите вопрос текстом')};
+  rec.onend=()=>{rec=null;mic.setAttribute('aria-pressed','false');field.focus()};
+  mic.setAttribute('aria-pressed','true');rec.start();toast('Говорите. Нажмите микрофон ещё раз, чтобы остановить');
+});
+</script>
+</body>
+</html>
