@@ -233,7 +233,7 @@ header{background:transparent}
 .datebox .menu-wrap>button{border:1px solid #b9bec9;border-radius:6px;background:#fff}
 .datebox .menu button{height:auto;line-height:normal;padding:11px 16px}
 .recent{margin-top:10px}
-.recent summary{margin-left:auto;cursor:pointer;color:var(--acc);font-size:13px;font-weight:500;width:max-content;list-style:none}
+.recent summary{cursor:pointer;color:var(--acc);font-size:13px;font-weight:500;width:max-content;list-style:none}
 .recent summary::-webkit-details-marker{display:none}
 .recent summary::after{content:'▾';display:inline-block;margin-left:5px}
 .recent[open] summary::after{transform:rotate(180deg)}
@@ -578,6 +578,13 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .flag.notes li{margin:0;line-height:1.5;color:var(--ink)}
 /* рамка «Вывода» мягкая, в тон фона — как у «Обратите внимание» */
 #warnbox .card.head.side-sum{border:1px solid #f5e8b6}
+#suggest button{padding-left:0;padding-right:0}
+#suggest button:first-child{border-top:0}
+/* узкий экран: суммы в таблицах отчётов не слипаются, широкая таблица прокручивается */
+@media screen and (max-width:899px){
+  .datav table.qtable{table-layout:auto}
+  .datav table.qtable th,.datav table.qtable td{font-size:11px;padding-left:4px;padding-right:4px}
+}
 </style>
 <!-- копия vektor-razrabotka.md: файл остаётся один, внешних ссылок нет -->
 <script type="text/markdown" id="devmd"># Аналитика группы «Вектор»: всё для разработки
@@ -834,9 +841,9 @@ const Q={
 };
 const SHORT={1:'Не уплачено в срок, III кв.',2:'Рост налоговой нагрузки, III кв.',3:'Выручка: II и III кварталы',4:'Пени за III квартал',5:'Общие контрагенты группы'};
 const TYPICAL=[
- {n:'Выручка и поступления по компаниям',c:['r2','r3','in3']},
- {n:'ДЗ',c:['d2','d3']},
- {n:'Налоги и пени',c:['t2','t3','paid','pen']}
+ {n:'Выручка и поступления по компаниям',c:['r2','r3','in3'],sub:'II и III кварталы 2026',k:[[1],[1,2]]},
+ {n:'ДЗ',c:['d2','d3'],sub:'На 30.06.2026 и 30.09.2026',k:[[3],[3]]},
+ {n:'Налоги и пени',c:['t2','t3','paid','pen'],sub:'II и III кварталы 2026',k:[[4],[4,5,6]]}
 ];
 
 const $=s=>document.querySelector(s);
@@ -890,7 +897,7 @@ function bars(rows,series){
 }
 
 // график: шесть полос на компанию, по одной на каждый показатель из карточек
-function companyChart(S,q){
+function companyChart(S,q,only){
   const two=q==='II',sumq=q==='both',none=()=>null;
   const SER=[['Выручка',c=>two?c.r2:c.r3],['Поступления',two?none:c=>c.in3],['Общая ДЗ',c=>two?c.d2:c.d3],['Налоги к уплате',c=>two?c.t2:c.t3],['Не уплачено в срок',two?none:c=>c.t3-c.paid],['Пени',two?none:c=>c.pen]];
   if(sumq){
@@ -898,8 +905,9 @@ function companyChart(S,q){
     SER[4][0]='Не уплачено в III кв.';SER[5][0]='Пени за III кв.';
   }
   const max=Math.max(1,...S.flatMap(c=>SER.map(x=>x[1](c)||0)));
-  return '<div class="legend">'+SER.map((x,i)=>`<span data-k="${i+1}"><i class="k${i+1}"></i>${x[0]}</span>`).join('')+'</div><div class="cc">'+
-    S.map(c=>`<div class="cc-row"><span class="cc-name">${c.n}</span><div>${SER.map((x,i)=>{const v=x[1](c),w=v/max*100;return `<div class="cc-line" data-k="${i+1}">${v?`<i class="k${i+1}" style="width:${w}%"></i>`:`<i class="k${i+1}" style="width:2px"></i><em class="cc-zero">${x[0]}: ${v===null?'нет данных':'0 ₽'}</em>`}<span class="cc-tip" style="left:min(calc(${w}% + 6px),calc(100% - var(--tip)))">${x[0]}: <b>${v===null?'нет данных':rub(v)}</b>${!two&&i===2&&c.id==='agro'?' на 31.08':''}</span></div>`}).join('')}</div></div>`).join('')+'</div>';
+  const on=i=>!only||only.includes(i+1);
+  return '<div class="legend">'+SER.map((x,i)=>!on(i)?'':`<span data-k="${i+1}"><i class="k${i+1}"></i>${x[0]}</span>`).join('')+'</div><div class="cc">'+
+    S.map(c=>`<div class="cc-row"><span class="cc-name">${c.n}</span><div>${SER.map((x,i)=>{if(!on(i))return '';const v=x[1](c),w=v/max*100;return `<div class="cc-line" data-k="${i+1}">${v?`<i class="k${i+1}" style="width:${w}%"></i>`:`<i class="k${i+1}" style="width:2px"></i><em class="cc-zero">${x[0]}: ${v===null?'нет данных':'0 ₽'}</em>`}<span class="cc-tip" style="left:min(calc(${w}% + 6px),calc(100% - var(--tip)))">${x[0]}: <b>${v===null?'нет данных':rub(v)}</b>${!two&&i===2&&c.id==='agro'?' на 31.08':''}</span></div>`}).join('')}</div></div>`).join('')+'</div>';
 }
 
 // начало общего вывода: динамика выручки по сопоставимым компаниям
@@ -1240,7 +1248,7 @@ function alignAside(){
   a.style.marginTop='';
   // «Скачать» прижата к правому краю страницы, как в квартальном отчёте
   const acts=$('#screen .rep-acts');
-  if(state.screen==='answer'&&acts){
+  if(state.screen!=='report'&&acts){
     acts.style.marginRight='';
     acts.style.marginRight=acts.getBoundingClientRect().right-$('#chatbar').getBoundingClientRect().right+'px';
   }
@@ -1530,7 +1538,7 @@ function exportSaved(kind,i){
 function reportsView(){
   if(state.typical==='raw')return rawReport();
   const typ=state.typical!=null?TYPICAL[state.typical]:null;
-  if(typ)return `<div class="col datav">${crumbs(typ.n)}<div class="card"><h3>${typ.n}</h3>${table(typ.c,D.map(c=>c.id)).replace('<table','<table class="qtable"')}</div></div>`;
+  if(typ)return typicalView(typ.n,typ.sub,`<div class="card">${table(typ.c,D.map(c=>c.id)).replace('<table','<table class="qtable"')}</div>${typicalCharts(typ.k)}`);
   const row=(open,name,type,cls,date,acts)=>`<tr data-row="${open}" tabindex="0"><td>${name}</td><td>${date}</td><td><span class="kind ${cls}">${type}</span></td><td>${acts}</td></tr>`;
   return `<div class="col datav"><div class="card"><h3>Все отчёты</h3><table class="qtable rlist"><tr><th>Название</th><th>Сохранён</th><th>Тип</th><th></th></tr>
   ${row('typ:raw',RAW,'Типовой','std','—','')}
@@ -1565,8 +1573,24 @@ const DATA_NOTES=[
 ];
 /* отчёт «Исходные данные»: все цифры задания и дополнительные сведения на одной странице */
 const RAW='Исходные данные';
-const rawReport=()=>`<div class="col datav">${crumbs(RAW)}${DATAQ.map(q=>`<div class="card"><h3>${q} квартал 2026</h3>${quarterTable(q)}</div>`).join('')}
-  <div class="card"><h3>Дополнительные сведения</h3><ul>${DATA_NOTES.map(n=>`<li>${n}</li>`).join('')}</ul></div></div>`;
+// графики отчёта: по карточке на квартал, только его показатели
+const typicalCharts=keys=>DATAQ.map((q,i)=>keys[i].length?chartCard({chartTitle:'График за '+q+' квартал',chart:companyChart(D,q==='II'?'II':undefined,keys[i])}):'').join('');
+const typicalView=(name,sub,body)=>`<div class="col datav">${crumbs(name)}
+  <div class="rep-top"><div><h3>${name}</h3><div class="small mut">${sub}</div></div><div class="rep-acts">${saveMenu()}</div></div>
+  ${body}</div>`;
+const rawReport=()=>typicalView(RAW,'II и III кварталы 2026',`${DATAQ.map(q=>`<div class="card"><h3>${q} квартал 2026</h3>${quarterTable(q)}</div>`).join('')}
+  <div class="card"><h3>Дополнительные сведения</h3><ul>${DATA_NOTES.map(n=>`<li>${n}</li>`).join('')}</ul></div>${typicalCharts([[1,3,4],[1,2,3,4,5,6]])}`);
+// выгрузка типового отчёта в XLSX и CSV; PDF печатается со страницы, как у пользовательского
+function exportTypical(kind){
+  if(kind==='pdf')return exportReport(kind,null,null,0,$('#screen .col'));
+  const raw=state.typical==='raw',t=raw?null:TYPICAL[state.typical];
+  const num=(c,k)=>k?Math.round(val(c,k)*1e6):'Нет данных';
+  const block=(cols,heads)=>[['Компания',...heads],...D.map(c=>[c.n,...cols.map(k=>num(c,k))]),['Итого',...cols.map(k=>k?Math.round(sum(D,k)*1e6):'Нет данных')]];
+  const rows=raw?[[RAW],...DATAQ.flatMap(q=>[[],[q+' квартал 2026'],...block(DATAT[q],['Выручка, ₽','Поступления, ₽',(q==='II'?'ДЗ 30.06.2026':'ДЗ 30.09.2026')+', ₽','Налоги к уплате, ₽','Уплачено в срок, ₽','Пени, ₽'])]),[],['Дополнительные сведения'],...DATA_NOTES.map(n=>[n])]
+    :[[t.n],[],...block(t.c,t.c.map(k=>COLS[k]+', ₽'))];
+  download(kind==='csv'?new Blob([toCSV(rows)],{type:'text/csv;charset=utf-8'}):toXLSX(rows),`vektor-${raw?'ishodnye-dannye':'tipovoj-otchet-'+(state.typical+1)}-2026.${kind}`);
+  toast('Файл '+kind.toUpperCase()+' выгружен');
+}
 // строки и ячейки, из которых собрана выбранная цифра
 function markUsed(){
   const hi=state.hi;if(!hi)return;
@@ -1695,6 +1719,7 @@ document.addEventListener('click',e=>{
     if(saved)return exportSaved(d.export,+saved.dataset.saved);
     const bx=b.closest('[data-msg]');
     if(bx){const m=state.chat[bx.dataset.msg];return exportReport(d.export,results[bx.dataset.msg],m?m.p:{...defaults(),qs:[...state.qs]},m?m.q:0,bx)}
+    if(state.screen==='reports')return exportTypical(d.export);
     return exportReport(d.export,current,state.p,state.q,$('#screen .col'));
   }
   const box=b.closest('[data-msg]'),msg=box&&state.chat[box.dataset.msg];
