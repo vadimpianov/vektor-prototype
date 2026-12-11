@@ -564,6 +564,13 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
   .bars .b,.split .bars .b{grid-template-columns:104px minmax(0,1fr) 108px}
   .cc-row{grid-template-columns:104px minmax(0,1fr)}
 }
+/* отчёт «Исходные данные» */
+#screen tr.used>td.used,#screen .qtable td.used,#screen li.used{background:#ffefb8}
+#screen .datav{gap:16px}
+.datav ul{list-style:none;padding-left:0;margin:0}
+.datav li{padding:2px 6px}
+.datav li+li{margin-top:8px}
+@media screen and (max-width:1179px){.datav .card{overflow-x:auto}}
 </style>
 <!-- копия vektor-razrabotka.md: файл остаётся один, внешних ссылок нет -->
 <script type="text/markdown" id="devmd"># Аналитика группы «Вектор»: всё для разработки
@@ -701,7 +708,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 
 Кварталы: II и III можно вместе; I и IV — только поодиночке. I — «За этот период данных нет», IV — «Отчёт ещё не сформирован».
 
-При наведении на число в тексте — источник и разбивка по компаниям, по клику — «Все отчёты».
+При наведении на число в тексте — источник и разбивка по компаниям, по клику — отчёт «Исходные данные» (раздел «Все отчёты») с подсветкой использованных ячеек; стрелка возвращает назад.
 
 ## 6. Состояния
 
@@ -1294,7 +1301,7 @@ function wrapNumbers(root,pickSource){
     const out=document.createDocumentFragment();let at=0;
     found.forEach(m=>{
       const src=pickSource(m[0],n);if(!src)return;
-      const el=document.createElement('a');el.href='#';el.className='num';el.textContent=m[0];el.dataset.tip=src.tip;
+      const el=document.createElement('a');el.href='#';el.dataset.src=JSON.stringify({cols:src.cols,ids:src.ids,facts:!!src.facts});el.className='num';el.textContent=m[0];el.dataset.tip=src.tip;
       out.append(t.slice(at,m.index),el);at=m.index+m[0].length;
     });
     out.append(t.slice(at));n.replaceWith(out);
@@ -1354,11 +1361,11 @@ function showTip(el){
   tip.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';
   tip.style.top=(r.bottom+4+h>innerHeight?r.top-h-4:r.bottom+4)+'px';
 }
-// клик по числу ведёт в раздел «Все отчёты»
+// клик по числу открывает отчёт «Исходные данные» с подсветкой использованных ячеек
 document.addEventListener('click',e=>{
-  if(!e.target.closest('a.num'))return;
-  e.preventDefault();clearTimeout(timer);closeOverlay();
-  Object.assign(state,{screen:'reports',typical:null});render();hideTip();scrollTo(0,0);
+  const a=e.target.closest('a.num');if(!a)return;
+  e.preventDefault();clearTimeout(timer);closeOverlay();hideTip();
+  openSource(JSON.parse(a.dataset.src));
 });
 const hideTip=()=>{const tip=$('#numtip');if(tip)tip.style.display='none'};
 ['mouseover','focusin'].forEach(t=>document.addEventListener(t,e=>{const el=e.target.closest?.('.num');el?showTip(el):hideTip()}));
@@ -1499,7 +1506,7 @@ function renderKeep(){
   render();const now=list();open.forEach(i=>now[i]?.click());
 }
 /* хлебные крошки второго уровня: стрелка назад и путь */
-const crumbs=name=>`<nav class="crumbs" aria-label="Путь"><button data-go="reports" class="back" aria-label="Назад" title="Назад"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8H2M7 3L2 8l5 5"/></svg></button><button data-go="reports" class="crumb">Все отчёты</button><span>/</span><b>${esc(name)}</b></nav>`;
+const crumbs=name=>`<nav class="crumbs" aria-label="Путь"><button ${state.from?'data-act="back"':'data-go="reports"'} class="back" aria-label="Назад" title="Назад"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8H2M7 3L2 8l5 5"/></svg></button><button data-go="reports" class="crumb">Все отчёты</button><span>/</span><b>${esc(name)}</b></nav>`;
 const TRASH='<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.5 6.5v4.5M9.5 6.5v4.5"/></svg>';
 /* «скачать» в строке: то же меню, что у кнопки «Скачать» */
 const rowSave=i=>`<div class="menu-wrap" data-saved="${i}"><button class="dl" data-menu="1" aria-haspopup="true" aria-expanded="false" aria-label="Скачать" title="Скачать"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v8M4.5 7L8 10.5 11.5 7M3 13.5h10"/></svg><svg viewBox="0 0 10 10" width="8" height="8" fill="currentColor" aria-hidden="true"><path d="M1 3l4 4 4-4z"/></svg></button><div class="menu hidden"><button data-export="xlsx">XLSX</button><button data-export="csv">CSV</button><button data-export="pdf">PDF</button></div></div>`;
@@ -1512,10 +1519,12 @@ function exportSaved(kind,i){
   $('#screen').appendChild(box);exportReport(kind,a,r.p,r.q,box);box.remove();
 }
 function reportsView(){
+  if(state.typical==='raw')return rawReport();
   const typ=state.typical!=null?TYPICAL[state.typical]:null;
   if(typ)return `<div class="col datav">${crumbs(typ.n)}<div class="card"><h3>${typ.n}</h3>${table(typ.c,D.map(c=>c.id)).replace('<table','<table class="qtable"')}</div></div>`;
   const row=(open,name,type,cls,date,acts)=>`<tr data-row="${open}" tabindex="0"><td>${name}</td><td>${date}</td><td><span class="kind ${cls}">${type}</span></td><td>${acts}</td></tr>`;
   return `<div class="col datav"><div class="card"><h3>Все отчёты</h3><table class="qtable rlist"><tr><th>Название</th><th>Сохранён</th><th>Тип</th><th></th></tr>
+  ${row('typ:raw',RAW,'Типовой','std','—','')}
   ${TYPICAL.map((t,i)=>row('typ:'+i,t.n,'Типовой','std','—','')).join('')}
   ${reports.map((r,i)=>row('open:'+i,esc(r.name),'Пользовательский','own',r.date+(r.shared?' · передан: '+esc(r.shared):''),`<div class="row-acts">${rowSave(i)}<button class="trash" data-del="${i}" aria-label="Удалить" title="Удалить">${TRASH}</button></div>`)).join('')}
   </table></div></div>`;
@@ -1523,13 +1532,64 @@ function reportsView(){
 /* строка таблицы отчётов открывает отчёт; корзина — отдельное действие */
 function openRow(tr){
   const [kind,i]=tr.dataset.row.split(':');
-  if(kind==='typ'){state.typical=+i;render()}
+  if(kind==='typ'){state.typical=i==='raw'?i:+i;state.hi=null;render()}
   else{const r=reports[+i];Object.assign(state,{screen:'answer',q:r.q,p:{...r.p},actions:[...r.actions],log:[],report:r});render()}
   scrollTo(0,0);
 }
 document.addEventListener('click',e=>{const tr=e.target.closest('tr[data-row]');if(tr&&!e.target.closest('button,.menu-wrap'))openRow(tr)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-row]'))openRow(e.target)});
 // одинаковые колонки в обоих кварталах; null — таких данных нет
+const DATAT={II:['r2',null,'d2','t2',null,null],III:['r3','in3','d3','t3','paid','pen']};
+function quarterTable(q){
+  const heads=['Выручка','Поступления',q==='II'?'ДЗ 30.06.2026':'ДЗ 30.09.2026','Налоги к уплате','Уплачено в срок','Пени'],keys=DATAT[q];
+  const na='<span class="mut">Нет данных</span>';
+  return `<table class="qtable" data-q="${q}"><tr><th>Компания</th>${heads.map(h=>`<th>${h}</th>`).join('')}</tr>`+
+    D.map(c=>`<tr><td>${c.n}</td>${keys.map(k=>`<td>${k?rub(val(c,k)):na}</td>`).join('')}</tr>`).join('')+
+    `<tr><td><b>Итого</b></td>${keys.map(k=>`<td>${k?'<b>'+rub(sum(D,k))+'</b>':na}</td>`).join('')}</tr></table>`;
+}
+const DATA_NOTES=[
+  'Вектор-Торг: 65 % ДЗ на 30.09.2026 — ООО «Меридиан», с июля 2026 отсрочка 90 дней вместо 30',
+  'Вектор-Строй: основной заказчик — ООО «Меридиан»',
+  'Вектор-Пром: в августе 2026 погашена отсрочка по налогам за 2025 год, 38 000 000 ₽, платёж плановый',
+  'Вектор-Логистик: обновление 12 дней назад, 29.11.2026',
+  'Вектор-Агро: нет данных за сентябрь 2026'
+];
+/* отчёт «Исходные данные»: все цифры задания и дополнительные сведения на одной странице */
+const RAW='Исходные данные';
+const rawReport=()=>`<div class="col datav">${crumbs(RAW)}${DATAQ.map(q=>`<div class="card"><h3>${q} квартал 2026</h3>${quarterTable(q)}</div>`).join('')}
+  <div class="card"><h3>Дополнительные сведения</h3><ul>${DATA_NOTES.map(n=>`<li>${n}</li>`).join('')}</ul></div></div>`;
+// строки и ячейки, из которых собрана выбранная цифра
+function markUsed(){
+  const hi=state.hi;if(!hi)return;
+  const names=hi.ids.map(id=>byId(id).n);
+  const plain=t=>t.replace(/\s/g,' ').trim();
+  document.querySelectorAll('#screen table.qtable').forEach(t=>{
+    const at=hi.cols.map(k=>DATAT[t.dataset.q].indexOf(k)+1).filter(i=>i>0);
+    t.querySelectorAll('tr').forEach(tr=>{
+      if(names.includes(plain(tr.cells[0].textContent)))at.forEach(i=>tr.cells[i].classList.add('used'));
+    });
+  });
+  if(hi.facts)document.querySelectorAll('#screen .datav li').forEach(li=>{
+    if(names.some(n=>plain(li.textContent).startsWith(n+':')))li.classList.add('used');
+  });
+}
+/* переход по числу к исходным данным и возврат туда, откуда пришли */
+const openDetails=()=>[...document.querySelectorAll('#screen details')];
+const onAt=list=>list.map((el,i)=>el.open||el.getAttribute('aria-expanded')==='true'?i:-1).filter(i=>i>=0);
+function openSource(hi){
+  const from=state.from||{state:{screen:state.screen,typical:state.typical,q:state.q,p:state.p,actions:state.actions,log:state.log,report:state.report},
+    y:scrollY,panes:['paneReport','paneChat'].map(id=>$('#'+id)?.scrollTop||0),open:onAt(openable()),details:onAt(openDetails())};
+  Object.assign(state,{screen:'reports',typical:'raw',hi,from});
+  render();scrollTo(0,0);markUsed();
+  $('#screen .used')?.scrollIntoView({block:'nearest'});
+}
+function goBack(){
+  const f=state.from;Object.assign(state,f.state,{hi:null,from:null});render();
+  f.open.forEach(i=>openable()[i]?.click());
+  f.details.forEach(i=>{const d=openDetails()[i];if(d)d.open=true});
+  ['paneReport','paneChat'].forEach((id,i)=>{const pane=$('#'+id);if(pane)pane.scrollTop=f.panes[i]});
+  scrollTo(0,f.y);
+}
 /* ---------- действия ---------- */
 function overlay(html){const o=$('#overlay');o.innerHTML=html;o.classList.add('on')}
 function closeOverlay(){$('#overlay').classList.remove('on')}
@@ -1659,7 +1719,7 @@ document.addEventListener('click',e=>{
   if(d.send)return chatSend(Q[d.send]);
   if(d.chip)return chatSend(d.chip);
   if(d.tab){document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));['proto','spec'].forEach(n=>$('#t-'+n).classList.toggle('hidden',n!==d.tab));return}
-  if(d.go){clearTimeout(timer);closeOverlay();state.screen=d.go;state.typical=null;return render()}
+  if(d.go){clearTimeout(timer);closeOverlay();state.screen=d.go;state.typical=null;state.from=null;state.hi=null;return render()}
   if(d.q)return ask(d.q);
   if(d.say)return refine(d.say);
   if(d.ev!=null)return openEvidence(current.findings[d.ev],b);
@@ -1668,6 +1728,7 @@ document.addEventListener('click',e=>{
   if(d.typ!=null){state.typical=+d.typ;return render()}
   if(d.open!=null){const r=reports[d.open];Object.assign(state,{screen:'answer',q:r.q,p:{...r.p},actions:[...r.actions],log:[],report:r});return render()}
   if(d.act==='close')return closeOverlay();
+  if(d.act==='back')return goBack();
   if(d.md){
     const text=$('#devmd').textContent;
     if(d.md==='save'){download(new Blob([text],{type:'text/markdown;charset=utf-8'}),'vektor-razrabotka.md');return toast('Файл vektor-razrabotka.md выгружен')}
@@ -1796,6 +1857,7 @@ try{
   if(v){
     Object.assign(state,v.state,{months:false});if(state.screen==='data')state.screen='report';render();
     v.open.forEach(i=>openable()[i]?.click());
+    if(state.typical==='raw')markUsed();
     if(v.tab)document.querySelector(`[data-tab="${v.tab}"]`)?.click();
     scrollTo(0,v.y||0);
   }
